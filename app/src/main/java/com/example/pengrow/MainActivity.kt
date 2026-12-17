@@ -788,33 +788,22 @@ fun AuthScreen(
         ) {
             val maxCardHeight = maxHeight * 0.76f
 
-            // Logo area
+            // Logo, with Sign In / Sign Up directly below it, centred on the page.
+            // When a card is open the logo moves to the top.
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = if (sheet == AuthSheet.None) maxHeight * 0.16f else 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .fillMaxSize()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = if (sheet == AuthSheet.None) Arrangement.Center else Arrangement.Top
             ) {
                 SmileyRobotMascot()
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "Pengrow",
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFFF8FAFC)
-                )
-            }
 
-            if (sheet == AuthSheet.None) {
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
+                if (sheet == AuthSheet.None) {
+                    Spacer(modifier = Modifier.height(32.dp))
                     AuthButton(text = "Sign In", onClick = { open(AuthSheet.SignIn) })
+                    Spacer(modifier = Modifier.height(14.dp))
                     OutlinedButton(
                         onClick = { open(AuthSheet.SignUpDetails) },
                         modifier = Modifier.fillMaxWidth().height(52.dp),
