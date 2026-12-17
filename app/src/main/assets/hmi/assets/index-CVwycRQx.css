@@ -14,3 +14,11 @@
 .dashboard-shell .dashboard-topbar>h1~div{position:static!important;order:1;min-width:0;gap:8px!important}
 .dashboard-shell .dashboard-topbar>h1~div>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .dashboard-shell .dashboard-topbar>h1~div>button{flex:none}
+
+/* Order details panel: light background */
+html body .pg-glass.pg-order-drawer.pg-order-drawer,html body .dashboard-shell .pg-glass.pg-order-drawer{--dashboard-card-surface:#ffffff;--dashboard-tile-surface:#f6f7fb;--dashboard-control-surface:#eef0f6;--dashboard-tile-border:#dde1ec;--dashboard-primary:#111827;--dashboard-secondary:#5b6478;background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.pg-order-drawer select{background-color:#eef0f6!important;color:#111827!important}
+/* Order progress: evenly spaced steps, lines level with the circles */
+.pg-order-drawer .pg-steps{align-items:flex-start!important}
+.pg-steps>div:nth-child(odd){width:46px;flex:0 0 46px}
+.pg-steps>div:nth-child(even){flex:1 1 0!important;margin:9px -11px 0!important}

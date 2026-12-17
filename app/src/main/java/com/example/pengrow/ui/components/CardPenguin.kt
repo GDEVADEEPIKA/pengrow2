@@ -10,6 +10,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -54,12 +56,15 @@ fun CardPenguin(
 
     // 3 pulls of 400ms, the same timing as the card's slide
     val heave = remember { Animatable(0f) }
+    // Smaller while pulling, then grows to its normal size
+    val scaleNow = remember { Animatable(if (hauling) 0.65f else 1f) }
     LaunchedEffect(Unit) {
         if (hauling) {
             repeat(3) {
                 heave.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
                 heave.animateTo(0f, tween(180))
             }
+            scaleNow.animateTo(1f, tween(350, easing = FastOutSlowInEasing))
         }
     }
 
@@ -90,6 +95,11 @@ fun CardPenguin(
         modifier = modifier
             .height(height * PENGUIN_ABOVE_CARD)
             .width(height * (DRAW_WIDTH / DRAW_HEIGHT))
+            .graphicsLayer {
+                scaleX = scaleNow.value
+                scaleY = scaleNow.value
+                transformOrigin = TransformOrigin(0.5f, 1f)   // stays on the card edge
+            }
             .semantics { contentDescription = "Penguin mascot" }
     ) {
         val unit = size.width / DRAW_WIDTH
