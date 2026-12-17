@@ -15,9 +15,10 @@
 .dashboard-shell .dashboard-topbar>h1~div>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .dashboard-shell .dashboard-topbar>h1~div>button{flex:none}
 
-/* Order details panel: light background */
-html body .pg-glass.pg-order-drawer.pg-order-drawer,html body .dashboard-shell .pg-glass.pg-order-drawer{--dashboard-card-surface:#ffffff;--dashboard-tile-surface:#f6f7fb;--dashboard-control-surface:#eef0f6;--dashboard-tile-border:#dde1ec;--dashboard-primary:#111827;--dashboard-secondary:#5b6478;background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.pg-order-drawer select{background-color:#eef0f6!important;color:#111827!important}
+/* Order details panel: frosted glass, so each template's background shows through */
+html body .pg-glass.pg-order-drawer.pg-order-drawer,html body .dashboard-shell .pg-glass.pg-order-drawer{--dashboard-card-surface:transparent;--dashboard-tile-surface:rgba(255,255,255,.12);--dashboard-control-surface:rgba(255,255,255,.18);--dashboard-tile-border:rgba(255,255,255,.28);--dashboard-primary:#fff;--dashboard-secondary:rgba(255,255,255,.82);background:rgba(28,32,44,.46)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;backdrop-filter:blur(26px) saturate(180%)!important;border:1px solid rgba(255,255,255,.45)!important;border-radius:32px!important;top:10px!important;bottom:10px!important;right:8px!important;box-shadow:0 18px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.45)!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.pg-order-drawer select{background-color:rgba(255,255,255,.18)!important;color:#fff!important;border-color:rgba(255,255,255,.28)!important}
+.pg-order-drawer option{background:#1c202c;color:#fff}
 /* Order progress: evenly spaced steps, lines level with the circles */
 .pg-order-drawer .pg-steps{align-items:flex-start!important}
 .pg-steps>div:nth-child(odd){width:46px;flex:0 0 46px}
