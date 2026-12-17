@@ -788,19 +788,18 @@ fun AuthScreen(
         ) {
             val maxCardHeight = maxHeight * 0.76f
 
-            // Logo, with Sign In / Sign Up directly below it, centred on the page.
-            // When a card is open the logo moves to the top.
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = if (sheet == AuthSheet.None) Arrangement.Center else Arrangement.Top
-            ) {
-                SmileyRobotMascot()
-
-                if (sheet == AuthSheet.None) {
+            // Closed: logo with Sign In / Sign Up directly below it, centred on the page.
+            // Card open: the penguin stays in the middle, large and faded, behind the card.
+            if (sheet == AuthSheet.None) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    SmileyRobotMascot()
                     Spacer(modifier = Modifier.height(32.dp))
                     AuthButton(text = "Sign In", onClick = { open(AuthSheet.SignIn) })
                     Spacer(modifier = Modifier.height(14.dp))
@@ -814,6 +813,16 @@ fun AuthScreen(
                         Text("Sign Up", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                 }
+            } else {
+                Image(
+                    painter = painterResource(R.drawable.penguin_logo),
+                    contentDescription = null,
+                    alpha = 0.55f,
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .size(280.dp)
+                        .clip(CircleShape)
+                )
             }
 
             // Cards: each one slides up from the bottom
@@ -832,8 +841,7 @@ fun AuthScreen(
                 } else {
                     Surface(
                         shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
-                        color = Color(0xFF1A1230),
-                        shadowElevation = 16.dp,
+                        color = Color(0xFF1A1230).copy(alpha = 0.68f),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x40A5B4FC)),
                         modifier = Modifier.fillMaxWidth().heightIn(max = maxCardHeight)
                     ) {
