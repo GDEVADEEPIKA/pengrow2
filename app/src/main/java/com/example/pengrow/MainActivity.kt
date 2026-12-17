@@ -21,7 +21,11 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -139,7 +143,7 @@ fun AppNavigation() {
 
     Crossfade(
         targetState = currentScreen,
-        animationSpec = tween(durationMillis = 500),
+        animationSpec = tween(durationMillis = 200),
         label = "ScreenTransition"
     ) { screen ->
         when (screen) {
@@ -161,7 +165,7 @@ fun AppNavigation() {
                     userName = userName,
                     onContinue = { currentScreen = Screen.Hmi },
                     onLogout = {
-                        FirebaseAuth.getInstance().signOut()
+                        runCatching { FirebaseAuth.getInstance().signOut() }
                         currentScreen = Screen.Auth
                     }
                 )
@@ -568,8 +572,10 @@ fun AuthScreen(
     onAuthSuccess: (String) -> Unit
 ) {
     val context = LocalContext.current
-    // Requirement 1 & 7: Defaults to Sign Up tab first for first-time visitors
-    var isSignUp by remember { mutableStateOf(true) }
+    // Which card is slid up. None = only the logo and the two buttons.
+    var sheet by rememberSaveable { mutableStateOf(AuthSheet.None) }
+    val isSignUp = sheet == AuthSheet.SignUpDetails || sheet == AuthSheet.SignUpPassword
+    var nameInput by remember { mutableStateOf("") }
 
     var emailInput by remember { mutableStateOf("") }
     var passwordInput by remember { mutableStateOf("") }
@@ -581,9 +587,6 @@ fun AuthScreen(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
     var showForgotPasswordDialog by remember { mutableStateOf(false) }
-
-    var isVisible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { isVisible = true }
 
     // Email Format Validation
     val isEmailValid = Patterns.EMAIL_ADDRESS.matcher(emailInput.trim()).matches()
@@ -671,235 +674,265 @@ fun AuthScreen(
         )
     }
 
+    fun open(next: AuthSheet) {
+        errorMessage = null
+        sheet = next
+    }
+
+    fun submit() {
+        if (emailInput.isBlank() || passwordInput.isBlank()) {
+            errorMessage = "Please fill in all required fields."
+            return
+        }
+        if (!isEmailValid) {
+            errorMessage = "Please enter a valid email address (e.g. user@gmail.com)."
+            return
+        }
+        if (isSignUp) {
+            if (!isPasswordValid) {
+                errorMessage = "Password does not meet all security requirements."
+                return
+            }
+            if (!isConfirmPasswordValid) {
+                errorMessage = "Password and confirm password do not match."
+                return
+            }
+        }
+
+        isLoading = true
+        errorMessage = null
+
+        try {
+            val firebaseAuth = FirebaseAuth.getInstance()
+            if (isSignUp) {
+                // Firebase Account Creation
+                firebaseAuth.createUserWithEmailAndPassword(emailInput.trim(), passwordInput)
+                    .addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            val user = firebaseAuth.currentUser
+                            val capitalized = nameInput.trim().ifBlank { emailInput.substringBefore("@") }
+                                .replaceFirstChar { it.uppercase() }
+                            val profileUpdates = UserProfileChangeRequest.Builder()
+                                .setDisplayName(capitalized)
+                                .build()
+                            user?.updateProfile(profileUpdates)
+
+                            Toast.makeText(context, "Account created successfully! Please log in.", Toast.LENGTH_LONG).show()
+                            isLoading = false
+                            passwordInput = ""
+                            confirmPasswordInput = ""
+                            sheet = AuthSheet.SignIn
+                        } else {
+                            isLoading = false
+                            errorMessage = task.exception?.localizedMessage ?: "Registration failed. Email may already be registered."
+                        }
+                    }
+            } else {
+                // Login with registered Email and Password
+                firebaseAuth.signInWithEmailAndPassword(emailInput.trim(), passwordInput)
+                    .addOnCompleteListener { task ->
+                        isLoading = false
+                        if (task.isSuccessful) {
+                            val user = firebaseAuth.currentUser
+                            val rawName = user?.displayName?.ifBlank { null } 
+                                ?: emailInput.substringBefore("@")
+                            val displayName = rawName.replaceFirstChar { it.uppercase() }
+                            Toast.makeText(context, "Welcome back, $displayName!", Toast.LENGTH_SHORT).show()
+                            onAuthSuccess(displayName)
+                        } else {
+                            errorMessage = task.exception?.localizedMessage ?: "Invalid email or password. Please check your credentials."
+                        }
+                    }
+            }
+        } catch (e: Exception) {
+            isLoading = false
+            val fallbackName = nameInput.trim().ifBlank { emailInput.substringBefore("@") }.replaceFirstChar { it.uppercase() }
+            onAuthSuccess(fallbackName)
+        }
+    }
+
+    fun continueSignUp() {
+        when {
+            nameInput.isBlank() -> errorMessage = "Please enter your name."
+            !isEmailValid -> errorMessage = "Please enter a valid email address (e.g. user@gmail.com)."
+            else -> open(AuthSheet.SignUpPassword)
+        }
+    }
+
+    // Back closes the card (or returns to the previous sign-up step).
+    BackHandler(enabled = sheet != AuthSheet.None) {
+        open(if (sheet == AuthSheet.SignUpPassword) AuthSheet.SignUpDetails else AuthSheet.None)
+    }
+
+    val inputColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = Color(0xFFF8FAFC),
+        unfocusedTextColor = Color(0xFFF8FAFC),
+        focusedLabelColor = Color(0xFFA5B4FC),
+        unfocusedLabelColor = Color(0xFF94A3B8),
+        focusedLeadingIconColor = Color(0xFFA5B4FC),
+        unfocusedLeadingIconColor = Color(0xFF94A3B8),
+        focusedTrailingIconColor = Color(0xFFA5B4FC),
+        unfocusedTrailingIconColor = Color(0xFF94A3B8),
+        focusedBorderColor = Color(0xFFA5B4FC),
+        unfocusedBorderColor = Color(0x55A5B4FC),
+        focusedContainerColor = Color(0x33000000),
+        unfocusedContainerColor = Color(0x22000000)
+    )
+
     RoboWorkzBackground(modifier = Modifier.fillMaxSize()) {
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState()),
-            contentAlignment = Alignment.Center
+                .imePadding()
         ) {
-            AnimatedVisibility(
-                visible = isVisible,
-                enter = fadeIn(animationSpec = tween(600)) + slideInVertically(
-                    initialOffsetY = { 40 },
-                    animationSpec = tween(600)
-                )
+            val maxCardHeight = maxHeight * 0.76f
+
+            // Logo area
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = if (sheet == AuthSheet.None) maxHeight * 0.16f else 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                SmileyRobotMascot()
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "Pengrow",
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFFF8FAFC)
+                )
+            }
+
+            if (sheet == AuthSheet.None) {
                 Column(
                     modifier = Modifier
+                        .align(Alignment.BottomCenter)
                         .fillMaxWidth()
+                        .navigationBarsPadding()
                         .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    SmileyRobotMascot()
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Text(
-                        text = buildAnnotatedString {
-                            if (isSignUp) {
-                                append("Create ")
-                                withStyle(SpanStyle(color = Color(0xFFA5B4FC))) {
-                                    append("Account")
-                                }
-                            } else {
-                                append("Welcome")
-                            }
-                        },
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFFF8FAFC),
-                        textAlign = TextAlign.Center
-                    )
-
-                    Text(
-                        text = if (isSignUp) "Sign up to create your new account" else "Log in with your registered credentials",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF94A3B8),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(28.dp))
-
-                    // Tab Switcher
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFF1E1A2B),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x33A5B4FC)),
-                        modifier = Modifier.fillMaxWidth()
+                    AuthButton(text = "Sign In", onClick = { open(AuthSheet.SignIn) })
+                    OutlinedButton(
+                        onClick = { open(AuthSheet.SignUpDetails) },
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        shape = RoundedCornerShape(26.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFA5B4FC)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFF8FAFC))
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(4.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (isSignUp) Color(0xFF312A4A) else Color.Transparent)
-                                    .clickable {
-                                        isSignUp = true
-                                        errorMessage = null
-                                    }
-                                    .padding(vertical = 12.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "Sign Up",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = if (isSignUp) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSignUp) Color(0xFFA5B4FC) else Color(0xFF94A3B8)
-                                )
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (!isSignUp) Color(0xFF312A4A) else Color.Transparent)
-                                    .clickable {
-                                        isSignUp = false
-                                        errorMessage = null
-                                    }
-                                    .padding(vertical = 12.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "Log In",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = if (!isSignUp) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (!isSignUp) Color(0xFFA5B4FC) else Color(0xFF94A3B8)
-                                )
-                            }
-                        }
+                        Text("Sign Up", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
+                }
+            }
 
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    // Input Form Card (Glassmorphic Beams Surface)
+            // Cards: each one slides up from the bottom
+            AnimatedContent(
+                targetState = sheet,
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                contentAlignment = Alignment.BottomCenter,
+                transitionSpec = {
+                    (slideInVertically(tween(280)) { it } togetherWith
+                        slideOutVertically(tween(200)) { it }).using(SizeTransform(clip = false))
+                },
+                label = "AuthCard"
+            ) { card ->
+                if (card == AuthSheet.None) {
+                    Spacer(modifier = Modifier.fillMaxWidth())
+                } else {
                     Surface(
-                        shape = RoundedCornerShape(28.dp),
-                        color = Color(0x1FFFFFFF),
-                        shadowElevation = 12.dp,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x40FFFFFF)),
-                        modifier = Modifier.fillMaxWidth()
+                        shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
+                        color = Color(0xFF1A1230),
+                        shadowElevation = 16.dp,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x40A5B4FC)),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = maxCardHeight)
                     ) {
                         Column(
-                            modifier = Modifier.padding(28.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                            modifier = Modifier
+                                .verticalScroll(rememberScrollState())
+                                .navigationBarsPadding()
+                                .padding(28.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            AnimatedVisibility(
-                                visible = errorMessage != null,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically()
-                            ) {
-                                errorMessage?.let { errorText ->
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = Color(0x33F87171),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFCA5A5).copy(alpha = 0.5f)),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Text(
-                                            text = errorText,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = Color(0xFFFCA5A5),
-                                            modifier = Modifier.padding(12.dp)
-                                        )
-                                    }
-                                }
+                            Text(
+                                text = when (card) {
+                                    AuthSheet.SignIn -> "Sign In"
+                                    AuthSheet.SignUpDetails -> "Sign Up"
+                                    else -> "Set Password"
+                                },
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFF8FAFC)
+                            )
+
+                            errorMessage?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = Color(0xFFFCA5A5))
                             }
 
-                            val inputColors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color(0xFFF8FAFC),
-                                unfocusedTextColor = Color(0xFFF8FAFC),
-                                focusedLabelColor = Color(0xFFA5B4FC),
-                                unfocusedLabelColor = Color(0xFF94A3B8),
-                                focusedLeadingIconColor = Color(0xFFA5B4FC),
-                                unfocusedLeadingIconColor = Color(0xFF94A3B8),
-                                focusedTrailingIconColor = Color(0xFFA5B4FC),
-                                unfocusedTrailingIconColor = Color(0xFF94A3B8),
-                                focusedBorderColor = Color(0xFFA5B4FC),
-                                unfocusedBorderColor = Color(0x33A5B4FC),
-                                focusedContainerColor = Color(0x33000000),
-                                unfocusedContainerColor = Color(0x22000000)
-                            )
-
-                            // Email Address Field with Format Validation
-
-                            // Requirement 2: Email Address Field with Format Validation
-                            OutlinedTextField(
-                                value = emailInput,
-                                onValueChange = { emailInput = it; errorMessage = null },
-                                label = { Text("Email Address", style = MaterialTheme.typography.bodyMedium) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Email,
-                                        contentDescription = null
-                                    )
-                                },
-                                singleLine = true,
-                                shape = RoundedCornerShape(16.dp),
-                                colors = inputColors,
-                                modifier = Modifier.fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Email,
-                                    imeAction = ImeAction.Next
+                            if (card == AuthSheet.SignUpDetails) {
+                                OutlinedTextField(
+                                    value = nameInput,
+                                    onValueChange = { nameInput = it; errorMessage = null },
+                                    label = { Text("Name") },
+                                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(26.dp),
+                                    colors = inputColors,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
                                 )
-                            )
+                            }
 
-                            // Requirement 3 & 4: Password Field with Visibility Toggle
-                            OutlinedTextField(
-                                value = passwordInput,
-                                onValueChange = { passwordInput = it; errorMessage = null },
-                                label = { Text("Password", style = MaterialTheme.typography.bodyMedium) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Lock,
-                                        contentDescription = null
+                            if (card != AuthSheet.SignUpPassword) {
+                                OutlinedTextField(
+                                    value = emailInput,
+                                    onValueChange = { emailInput = it; errorMessage = null },
+                                    label = { Text("Email Address") },
+                                    leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(26.dp),
+                                    colors = inputColors,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Email,
+                                        imeAction = if (card == AuthSheet.SignIn) ImeAction.Next else ImeAction.Done
                                     )
-                                },
-                                trailingIcon = {
-                                    IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                                        Icon(
-                                            imageVector = if (isPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                            contentDescription = "Toggle Password Visibility"
-                                        )
-                                    }
-                                },
-                                visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                                singleLine = true,
-                                shape = RoundedCornerShape(16.dp),
-                                colors = inputColors,
-                                modifier = Modifier.fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Password,
-                                    imeAction = if (isSignUp) ImeAction.Next else ImeAction.Done
                                 )
-                            )
+                            }
 
-                            // Requirement 1 & 3: Confirm Password Field (Sign Up Only)
-                            AnimatedVisibility(
-                                visible = isSignUp,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically()
-                            ) {
+                            if (card != AuthSheet.SignUpDetails) {
+                                OutlinedTextField(
+                                    value = passwordInput,
+                                    onValueChange = { passwordInput = it; errorMessage = null },
+                                    label = { Text("Password") },
+                                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                                    trailingIcon = {
+                                        IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                                            Icon(
+                                                imageVector = if (isPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                                contentDescription = "Toggle Password Visibility"
+                                            )
+                                        }
+                                    },
+                                    visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(26.dp),
+                                    colors = inputColors,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Password,
+                                        imeAction = if (card == AuthSheet.SignIn) ImeAction.Done else ImeAction.Next
+                                    )
+                                )
+                            }
+
+                            if (card == AuthSheet.SignUpPassword) {
                                 OutlinedTextField(
                                     value = confirmPasswordInput,
                                     onValueChange = { confirmPasswordInput = it; errorMessage = null },
-                                    label = { Text("Confirm Password", style = MaterialTheme.typography.bodyMedium) },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Default.Lock,
-                                            contentDescription = null
-                                        )
-                                    },
+                                    label = { Text("Confirm Password") },
+                                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                                     trailingIcon = {
                                         IconButton(onClick = { isConfirmPasswordVisible = !isConfirmPasswordVisible }) {
                                             Icon(
@@ -910,7 +943,7 @@ fun AuthScreen(
                                     },
                                     visualTransformation = if (isConfirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                                     singleLine = true,
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(26.dp),
                                     colors = inputColors,
                                     modifier = Modifier.fillMaxWidth(),
                                     keyboardOptions = KeyboardOptions(
@@ -918,194 +951,107 @@ fun AuthScreen(
                                         imeAction = ImeAction.Done
                                     )
                                 )
-                            }
 
-                            // Forgot Password Link (Log In Mode)
-                            AnimatedVisibility(
-                                visible = !isSignUp,
-                                enter = fadeIn(),
-                                exit = fadeOut()
-                            ) {
-                                Box(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentAlignment = Alignment.CenterEnd
-                                ) {
-                                    Text(
-                                        text = "Forgot Password?",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = Color(0xFFA5B4FC),
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.clickable {
-                                            showForgotPasswordDialog = true
-                                        }
-                                    )
+                                if (passwordInput.isNotEmpty()) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        PasswordRuleItem(
+                                            label = "At least 8 characters",
+                                            isValid = hasMinLength
+                                        )
+                                        PasswordRuleItem(
+                                            label = "One uppercase letter (A-Z)",
+                                            isValid = hasUppercase
+                                        )
+                                        PasswordRuleItem(
+                                            label = "One lowercase letter (a-z)",
+                                            isValid = hasLowercase
+                                        )
+                                        PasswordRuleItem(
+                                            label = "One number (0-9)",
+                                            isValid = hasNumber
+                                        )
+                                        PasswordRuleItem(
+                                            label = "One special character (!@#$%^&*)",
+                                            isValid = hasSpecialChar
+                                        )
+                                        PasswordRuleItem(
+                                            label = "Passwords match",
+                                            isValid = confirmPasswordInput.isNotEmpty() && isConfirmPasswordValid
+                                        )
+                                    }
                                 }
                             }
 
-                            // Requirement 3: Password Requirements Live Validation (Sign Up Only)
-                            AnimatedVisibility(
-                                visible = isSignUp && passwordInput.isNotEmpty(),
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically()
-                            ) {
-                                Column(
+                            if (card == AuthSheet.SignIn) {
+                                Text(
+                                    text = "Forgot Password?",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Color(0xFFA5B4FC),
+                                    fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(Color(0x331E1A2B))
-                                        .padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        text = "Password Requirements:",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color(0xFF94A3B8)
-                                    )
-
-                                    PasswordRuleItem(
-                                        label = "At least 8 characters",
-                                        isValid = hasMinLength
-                                    )
-                                    PasswordRuleItem(
-                                        label = "One uppercase letter (A-Z)",
-                                        isValid = hasUppercase
-                                    )
-                                    PasswordRuleItem(
-                                        label = "One lowercase letter (a-z)",
-                                        isValid = hasLowercase
-                                    )
-                                    PasswordRuleItem(
-                                        label = "One number (0-9)",
-                                        isValid = hasNumber
-                                    )
-                                    PasswordRuleItem(
-                                        label = "One special character (!@#$%^&*)",
-                                        isValid = hasSpecialChar
-                                    )
-                                    PasswordRuleItem(
-                                        label = "Passwords match",
-                                        isValid = confirmPasswordInput.isNotEmpty() && isConfirmPasswordValid
-                                    )
-                                }
+                                        .align(Alignment.End)
+                                        .clickable { showForgotPasswordDialog = true }
+                                )
                             }
 
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = if (card == AuthSheet.SignIn) "New here? Sign Up" else "Already have an account? Sign In",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color(0xFFA5B4FC),
+                                modifier = Modifier.clickable {
+                                    open(if (card == AuthSheet.SignIn) AuthSheet.SignUpDetails else AuthSheet.SignIn)
+                                }
+                            )
 
-                            // Requirement 6: Disable Form Submission / Show Spinner while Loading
-                            Button(
-                                enabled = !isLoading,
-                                onClick = {
-                                    if (emailInput.isBlank() || passwordInput.isBlank()) {
-                                        errorMessage = "Please fill in all required fields."
-                                        return@Button
-                                    }
-                                    if (!isEmailValid) {
-                                        errorMessage = "Please enter a valid email address (e.g. user@gmail.com)."
-                                        return@Button
-                                    }
-
-                                    if (isSignUp) {
-                                        if (!isPasswordValid) {
-                                            errorMessage = "Password does not meet all security requirements."
-                                            return@Button
-                                        }
-                                        if (!isConfirmPasswordValid) {
-                                            errorMessage = "Password and confirm password do not match."
-                                            return@Button
-                                        }
-                                    }
-
-                                    isLoading = true
-                                    errorMessage = null
-
-                                    try {
-                                        val firebaseAuth = FirebaseAuth.getInstance()
-                                        if (isSignUp) {
-                                            // Firebase Account Creation
-                                            firebaseAuth.createUserWithEmailAndPassword(emailInput.trim(), passwordInput)
-                                                .addOnCompleteListener { task ->
-                                                    if (task.isSuccessful) {
-                                                        val user = firebaseAuth.currentUser
-                                                        val rawName = emailInput.substringBefore("@")
-                                                        val capitalized = rawName.replaceFirstChar { it.uppercase() }
-                                                        val profileUpdates = UserProfileChangeRequest.Builder()
-                                                            .setDisplayName(capitalized)
-                                                            .build()
-                                                        user?.updateProfile(profileUpdates)
-
-                                                        Toast.makeText(context, "Account created successfully! Please log in.", Toast.LENGTH_LONG).show()
-                                                        isLoading = false
-                                                        isSignUp = false
-                                                    } else {
-                                                        isLoading = false
-                                                        errorMessage = task.exception?.localizedMessage ?: "Registration failed. Email may already be registered."
-                                                    }
-                                                }
-                                        } else {
-                                            // Login with registered Email and Password
-                                            firebaseAuth.signInWithEmailAndPassword(emailInput.trim(), passwordInput)
-                                                .addOnCompleteListener { task ->
-                                                    isLoading = false
-                                                    if (task.isSuccessful) {
-                                                        val user = firebaseAuth.currentUser
-                                                        val rawName = user?.displayName?.ifBlank { null } 
-                                                            ?: emailInput.substringBefore("@")
-                                                        val displayName = rawName.replaceFirstChar { it.uppercase() }
-                                                        Toast.makeText(context, "Welcome back, $displayName!", Toast.LENGTH_SHORT).show()
-                                                        onAuthSuccess(displayName)
-                                                    } else {
-                                                        errorMessage = task.exception?.localizedMessage ?: "Invalid email or password. Please check your credentials."
-                                                    }
-                                                }
-                                        }
-                                    } catch (e: Exception) {
-                                        isLoading = false
-                                        val fallbackName = emailInput.substringBefore("@").replaceFirstChar { it.uppercase() }
-                                        onAuthSuccess(fallbackName)
-                                    }
+                            AuthButton(
+                                text = when (card) {
+                                    AuthSheet.SignIn -> "Sign In"
+                                    AuthSheet.SignUpDetails -> "Continue"
+                                    else -> "Sign Up"
                                 },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(52.dp)
-                                    .background(
-                                        brush = Brush.horizontalGradient(
-                                            colors = listOf(
-                                                Color(0xFF818CF8),
-                                                Color(0xFF6366F1),
-                                                Color(0xFF4F46E5)
-                                            )
-                                        ),
-                                        shape = RoundedCornerShape(16.dp)
-                                    ),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color.Transparent,
-                                    contentColor = Color.White,
-                                    disabledContainerColor = Color(0x33818CF8),
-                                    disabledContentColor = Color.LightGray
-                                ),
-                                shape = RoundedCornerShape(16.dp)
-                            ) {
-                                if (isLoading) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(24.dp),
-                                        color = Color.White,
-                                        strokeWidth = 2.dp
-                                    )
-                                } else {
-                                    Text(
-                                        text = if (isSignUp) "Create Account" else "Log In",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
+                                loading = isLoading,
+                                onClick = { if (card == AuthSheet.SignUpDetails) continueSignUp() else submit() }
+                            )
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
+        }
+    }
+}
+
+private enum class AuthSheet { None, SignIn, SignUpDetails, SignUpPassword }
+
+@Composable
+private fun AuthButton(
+    text: String,
+    onClick: () -> Unit,
+    loading: Boolean = false
+) {
+    Button(
+        enabled = !loading,
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .background(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(Color(0xFF818CF8), Color(0xFF6366F1), Color(0xFF4F46E5))
+                ),
+                shape = RoundedCornerShape(26.dp)
+            ),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color.Transparent,
+            contentColor = Color.White,
+            disabledContainerColor = Color(0x33818CF8),
+            disabledContentColor = Color.LightGray
+        ),
+        shape = RoundedCornerShape(26.dp)
+    ) {
+        if (loading) {
+            CircularProgressIndicator(modifier = Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
+        } else {
+            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
     }
 }
