@@ -134,17 +134,6 @@ fun CardPenguin(
                 angle = gripAngle + (244f - gripAngle) * think + wave * 4f * think, // gentle tapping
                 length = gripLength + (168f - gripLength) * think
             )
-
-            // Thought bubbles
-            if (think > 0.01f) {
-                for (i in 0..2) {
-                    drawCircle(
-                        color = Color(0xFFA5B4FC).copy(alpha = think * (0.6f + 0.3f * wave * if (i % 2 == 0) 1f else -1f)),
-                        radius = 7f + 4f * i,
-                        center = Offset(478f + 32f * i, 318f - 24f * i)
-                    )
-                }
-            }
         }
     }
 }
