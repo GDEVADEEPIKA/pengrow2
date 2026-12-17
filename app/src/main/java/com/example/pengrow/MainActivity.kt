@@ -2,6 +2,9 @@
 
 package com.example.pengrow
 
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.zIndex
+import com.example.pengrow.ui.components.CardPenguin
 import android.annotation.SuppressLint
 import androidx.compose.runtime.saveable.rememberSaveable
 import android.webkit.WebResourceRequest
@@ -786,7 +789,8 @@ fun AuthScreen(
                 .statusBarsPadding()
                 .imePadding()
         ) {
-            val maxCardHeight = maxHeight * 0.76f
+            val penguinHeight = if (maxHeight < 560.dp) 110.dp else 180.dp
+            val maxCardHeight = minOf(maxHeight * 0.76f, maxHeight - penguinHeight)
 
             // Logo, with Sign In / Sign Up directly below it, centred on the page.
             // When a card is open the logo moves to the top.
@@ -798,9 +802,8 @@ fun AuthScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (sheet == AuthSheet.None) Arrangement.Center else Arrangement.Top
             ) {
-                SmileyRobotMascot()
-
                 if (sheet == AuthSheet.None) {
+                    SmileyRobotMascot()
                     Spacer(modifier = Modifier.height(32.dp))
                     AuthButton(text = "Sign In", onClick = { open(AuthSheet.SignIn) })
                     Spacer(modifier = Modifier.height(14.dp))
@@ -822,7 +825,9 @@ fun AuthScreen(
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
                 contentAlignment = Alignment.BottomCenter,
                 transitionSpec = {
-                    (slideInVertically(tween(280)) { it } togetherWith
+                    // Card and penguin come up together; slow enough to see the first time.
+                    val duration = if (initialState == AuthSheet.None) 900 else 280
+                    (slideInVertically(tween(duration, easing = FastOutSlowInEasing)) { it } togetherWith
                         slideOutVertically(tween(200)) { it }).using(SizeTransform(clip = false))
                 },
                 label = "AuthCard"
@@ -830,177 +835,189 @@ fun AuthScreen(
                 if (card == AuthSheet.None) {
                     Spacer(modifier = Modifier.fillMaxWidth())
                 } else {
-                    Surface(
-                        shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
-                        color = Color(0xFF1A1230),
-                        shadowElevation = 16.dp,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x40A5B4FC)),
-                        modifier = Modifier.fillMaxWidth().heightIn(max = maxCardHeight)
+                    var typing by remember { mutableStateOf(false) }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.onFocusChanged { typing = it.hasFocus }
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .verticalScroll(rememberScrollState())
-                                .navigationBarsPadding()
-                                .padding(28.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        // Stands on the card's top edge and slides up with it
+                        CardPenguin(
+                            thinking = typing,
+                            height = penguinHeight,
+                            modifier = Modifier.offset(y = 6.dp).zIndex(1f)
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
+                            color = Color(0xFF1A1230),
+                            shadowElevation = 16.dp,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x40A5B4FC)),
+                            modifier = Modifier.fillMaxWidth().heightIn(max = maxCardHeight)
                         ) {
-                            Text(
-                                text = when (card) {
-                                    AuthSheet.SignIn -> "Sign In"
-                                    AuthSheet.SignUpDetails -> "Sign Up"
-                                    else -> "Set Password"
-                                },
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFF8FAFC)
-                            )
-
-                            errorMessage?.let {
-                                Text(it, style = MaterialTheme.typography.bodySmall, color = Color(0xFFFCA5A5))
-                            }
-
-                            if (card == AuthSheet.SignUpDetails) {
-                                OutlinedTextField(
-                                    value = nameInput,
-                                    onValueChange = { nameInput = it; errorMessage = null },
-                                    label = { Text("Name") },
-                                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
-                                    singleLine = true,
-                                    shape = RoundedCornerShape(26.dp),
-                                    colors = inputColors,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+                            Column(
+                                modifier = Modifier
+                                    .verticalScroll(rememberScrollState())
+                                    .navigationBarsPadding()
+                                    .padding(28.dp),
+                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                Text(
+                                    text = when (card) {
+                                        AuthSheet.SignIn -> "Sign In"
+                                        AuthSheet.SignUpDetails -> "Sign Up"
+                                        else -> "Set Password"
+                                    },
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFF8FAFC)
                                 )
-                            }
 
-                            if (card != AuthSheet.SignUpPassword) {
-                                OutlinedTextField(
-                                    value = emailInput,
-                                    onValueChange = { emailInput = it; errorMessage = null },
-                                    label = { Text("Email Address") },
-                                    leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
-                                    singleLine = true,
-                                    shape = RoundedCornerShape(26.dp),
-                                    colors = inputColors,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Email,
-                                        imeAction = if (card == AuthSheet.SignIn) ImeAction.Next else ImeAction.Done
+                                errorMessage?.let {
+                                    Text(it, style = MaterialTheme.typography.bodySmall, color = Color(0xFFFCA5A5))
+                                }
+
+                                if (card == AuthSheet.SignUpDetails) {
+                                    OutlinedTextField(
+                                        value = nameInput,
+                                        onValueChange = { nameInput = it; errorMessage = null },
+                                        label = { Text("Name") },
+                                        leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(26.dp),
+                                        colors = inputColors,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
                                     )
-                                )
-                            }
+                                }
 
-                            if (card != AuthSheet.SignUpDetails) {
-                                OutlinedTextField(
-                                    value = passwordInput,
-                                    onValueChange = { passwordInput = it; errorMessage = null },
-                                    label = { Text("Password") },
-                                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
-                                    trailingIcon = {
-                                        IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                                            Icon(
-                                                imageVector = if (isPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                                contentDescription = "Toggle Password Visibility"
+                                if (card != AuthSheet.SignUpPassword) {
+                                    OutlinedTextField(
+                                        value = emailInput,
+                                        onValueChange = { emailInput = it; errorMessage = null },
+                                        label = { Text("Email Address") },
+                                        leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(26.dp),
+                                        colors = inputColors,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        keyboardOptions = KeyboardOptions(
+                                            keyboardType = KeyboardType.Email,
+                                            imeAction = if (card == AuthSheet.SignIn) ImeAction.Next else ImeAction.Done
+                                        )
+                                    )
+                                }
+
+                                if (card != AuthSheet.SignUpDetails) {
+                                    OutlinedTextField(
+                                        value = passwordInput,
+                                        onValueChange = { passwordInput = it; errorMessage = null },
+                                        label = { Text("Password") },
+                                        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                                        trailingIcon = {
+                                            IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                                                Icon(
+                                                    imageVector = if (isPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                                    contentDescription = "Toggle Password Visibility"
+                                                )
+                                            }
+                                        },
+                                        visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(26.dp),
+                                        colors = inputColors,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        keyboardOptions = KeyboardOptions(
+                                            keyboardType = KeyboardType.Password,
+                                            imeAction = if (card == AuthSheet.SignIn) ImeAction.Done else ImeAction.Next
+                                        )
+                                    )
+                                }
+
+                                if (card == AuthSheet.SignUpPassword) {
+                                    OutlinedTextField(
+                                        value = confirmPasswordInput,
+                                        onValueChange = { confirmPasswordInput = it; errorMessage = null },
+                                        label = { Text("Confirm Password") },
+                                        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                                        trailingIcon = {
+                                            IconButton(onClick = { isConfirmPasswordVisible = !isConfirmPasswordVisible }) {
+                                                Icon(
+                                                    imageVector = if (isConfirmPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                                    contentDescription = "Toggle Confirm Password Visibility"
+                                                )
+                                            }
+                                        },
+                                        visualTransformation = if (isConfirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(26.dp),
+                                        colors = inputColors,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        keyboardOptions = KeyboardOptions(
+                                            keyboardType = KeyboardType.Password,
+                                            imeAction = ImeAction.Done
+                                        )
+                                    )
+
+                                    if (passwordInput.isNotEmpty()) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            PasswordRuleItem(
+                                                label = "At least 8 characters",
+                                                isValid = hasMinLength
+                                            )
+                                            PasswordRuleItem(
+                                                label = "One uppercase letter (A-Z)",
+                                                isValid = hasUppercase
+                                            )
+                                            PasswordRuleItem(
+                                                label = "One lowercase letter (a-z)",
+                                                isValid = hasLowercase
+                                            )
+                                            PasswordRuleItem(
+                                                label = "One number (0-9)",
+                                                isValid = hasNumber
+                                            )
+                                            PasswordRuleItem(
+                                                label = "One special character (!@#$%^&*)",
+                                                isValid = hasSpecialChar
+                                            )
+                                            PasswordRuleItem(
+                                                label = "Passwords match",
+                                                isValid = confirmPasswordInput.isNotEmpty() && isConfirmPasswordValid
                                             )
                                         }
-                                    },
-                                    visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                                    singleLine = true,
-                                    shape = RoundedCornerShape(26.dp),
-                                    colors = inputColors,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Password,
-                                        imeAction = if (card == AuthSheet.SignIn) ImeAction.Done else ImeAction.Next
-                                    )
-                                )
-                            }
-
-                            if (card == AuthSheet.SignUpPassword) {
-                                OutlinedTextField(
-                                    value = confirmPasswordInput,
-                                    onValueChange = { confirmPasswordInput = it; errorMessage = null },
-                                    label = { Text("Confirm Password") },
-                                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
-                                    trailingIcon = {
-                                        IconButton(onClick = { isConfirmPasswordVisible = !isConfirmPasswordVisible }) {
-                                            Icon(
-                                                imageVector = if (isConfirmPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                                contentDescription = "Toggle Confirm Password Visibility"
-                                            )
-                                        }
-                                    },
-                                    visualTransformation = if (isConfirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                                    singleLine = true,
-                                    shape = RoundedCornerShape(26.dp),
-                                    colors = inputColors,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Password,
-                                        imeAction = ImeAction.Done
-                                    )
-                                )
-
-                                if (passwordInput.isNotEmpty()) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        PasswordRuleItem(
-                                            label = "At least 8 characters",
-                                            isValid = hasMinLength
-                                        )
-                                        PasswordRuleItem(
-                                            label = "One uppercase letter (A-Z)",
-                                            isValid = hasUppercase
-                                        )
-                                        PasswordRuleItem(
-                                            label = "One lowercase letter (a-z)",
-                                            isValid = hasLowercase
-                                        )
-                                        PasswordRuleItem(
-                                            label = "One number (0-9)",
-                                            isValid = hasNumber
-                                        )
-                                        PasswordRuleItem(
-                                            label = "One special character (!@#$%^&*)",
-                                            isValid = hasSpecialChar
-                                        )
-                                        PasswordRuleItem(
-                                            label = "Passwords match",
-                                            isValid = confirmPasswordInput.isNotEmpty() && isConfirmPasswordValid
-                                        )
                                     }
                                 }
-                            }
 
-                            if (card == AuthSheet.SignIn) {
+                                if (card == AuthSheet.SignIn) {
+                                    Text(
+                                        text = "Forgot Password?",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = Color(0xFFA5B4FC),
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier
+                                            .align(Alignment.End)
+                                            .clickable { showForgotPasswordDialog = true }
+                                    )
+                                }
+
                                 Text(
-                                    text = "Forgot Password?",
-                                    style = MaterialTheme.typography.labelMedium,
+                                    text = if (card == AuthSheet.SignIn) "New here? Sign Up" else "Already have an account? Sign In",
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = Color(0xFFA5B4FC),
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier
-                                        .align(Alignment.End)
-                                        .clickable { showForgotPasswordDialog = true }
+                                    modifier = Modifier.clickable {
+                                        open(if (card == AuthSheet.SignIn) AuthSheet.SignUpDetails else AuthSheet.SignIn)
+                                    }
+                                )
+
+                                AuthButton(
+                                    text = when (card) {
+                                        AuthSheet.SignIn -> "Sign In"
+                                        AuthSheet.SignUpDetails -> "Continue"
+                                        else -> "Sign Up"
+                                    },
+                                    loading = isLoading,
+                                    onClick = { if (card == AuthSheet.SignUpDetails) continueSignUp() else submit() }
                                 )
                             }
-
-                            Text(
-                                text = if (card == AuthSheet.SignIn) "New here? Sign Up" else "Already have an account? Sign In",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFFA5B4FC),
-                                modifier = Modifier.clickable {
-                                    open(if (card == AuthSheet.SignIn) AuthSheet.SignUpDetails else AuthSheet.SignIn)
-                                }
-                            )
-
-                            AuthButton(
-                                text = when (card) {
-                                    AuthSheet.SignIn -> "Sign In"
-                                    AuthSheet.SignUpDetails -> "Continue"
-                                    else -> "Sign Up"
-                                },
-                                loading = isLoading,
-                                onClick = { if (card == AuthSheet.SignUpDetails) continueSignUp() else submit() }
-                            )
                         }
                     }
                 }
