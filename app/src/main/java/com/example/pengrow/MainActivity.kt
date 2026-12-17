@@ -4,7 +4,11 @@ package com.example.pengrow
 
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Easing
 import com.example.pengrow.ui.components.CardPenguin
+import com.example.pengrow.ui.components.PENGUIN_ABOVE_CARD
 import android.annotation.SuppressLint
 import androidx.compose.runtime.saveable.rememberSaveable
 import android.webkit.WebResourceRequest
@@ -789,8 +793,15 @@ fun AuthScreen(
                 .statusBarsPadding()
                 .imePadding()
         ) {
-            val penguinHeight = if (maxHeight < 560.dp) 110.dp else 180.dp
-            val maxCardHeight = minOf(maxHeight * 0.76f, maxHeight - penguinHeight)
+            val penguinHeight = if (maxHeight < 560.dp) 140.dp else 220.dp
+            val maxCardHeight = minOf(maxHeight * 0.76f, maxHeight - penguinHeight * PENGUIN_ABOVE_CARD)
+
+            // True only for the card that arrives from the start screen, which the penguin pulls up
+            var cardWasOpen by remember { mutableStateOf(false) }
+            LaunchedEffect(sheet) {
+                delay(1300)
+                cardWasOpen = sheet != AuthSheet.None
+            }
 
             // Logo, with Sign In / Sign Up directly below it, centred on the page.
             // When a card is open the logo moves to the top.
@@ -825,9 +836,13 @@ fun AuthScreen(
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
                 contentAlignment = Alignment.BottomCenter,
                 transitionSpec = {
-                    // Card and penguin come up together; slow enough to see the first time.
-                    val duration = if (initialState == AuthSheet.None) 900 else 280
-                    (slideInVertically(tween(duration, easing = FastOutSlowInEasing)) { it } togetherWith
+                    // Card and penguin come up together, in three pulls the first time
+                    val pulls = Easing { t ->
+                        if (t >= 1f) 1f else ((t * 3).toInt() + FastOutSlowInEasing.transform(t * 3 % 1f)) / 3f
+                    }
+                    val enter: FiniteAnimationSpec<IntOffset> =
+                        if (initialState == AuthSheet.None) tween(1200, easing = pulls) else tween(280)
+                    (slideInVertically(enter) { it } togetherWith
                         slideOutVertically(tween(200)) { it }).using(SizeTransform(clip = false))
                 },
                 label = "AuthCard"
@@ -836,15 +851,17 @@ fun AuthScreen(
                     Spacer(modifier = Modifier.fillMaxWidth())
                 } else {
                     var typing by remember { mutableStateOf(false) }
+                    val hauling = remember { !cardWasOpen }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.onFocusChanged { typing = it.hasFocus }
                     ) {
-                        // Stands on the card's top edge and slides up with it
+                        // Holds the card's top edge and slides up with it
                         CardPenguin(
                             thinking = typing,
+                            hauling = hauling,
                             height = penguinHeight,
-                            modifier = Modifier.offset(y = 6.dp).zIndex(1f)
+                            modifier = Modifier.zIndex(1f)
                         )
                         Surface(
                             shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
