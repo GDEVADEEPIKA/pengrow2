@@ -2,6 +2,17 @@
 
 package com.example.pengrow
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.EnterTransition
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import com.example.pengrow.ui.components.PenguinMascot
+import com.example.pengrow.ui.components.PenguinMood
+import com.example.pengrow.ui.components.PENGUIN_ASPECT
 import android.annotation.SuppressLint
 import androidx.compose.runtime.saveable.rememberSaveable
 import android.webkit.WebResourceRequest
@@ -290,281 +301,6 @@ fun VideoIntroScreen(
 }
 
 // ==========================================
-// PENGUIN ROBOT MASCOT
-// ==========================================
-@Composable
-fun rememberTransparentPenguinBitmap(): ImageBitmap {
-    val context = LocalContext.current
-    return remember {
-        val options = BitmapFactory.Options().apply { inMutable = true }
-        val src = BitmapFactory.decodeResource(context.resources, R.drawable.penguin_robot, options) 
-            ?: Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888)
-        
-        val width = src.width
-        val height = src.height
-        val bmp = src.copy(Bitmap.Config.ARGB_8888, true)
-        
-        val centerX = width / 2f
-        val centerY = height / 2f
-        val radius = Math.min(centerX, centerY) * 0.98f
-
-        val pixels = IntArray(width * height)
-        bmp.getPixels(pixels, 0, width, 0, 0, width, height)
-
-        for (y in 0 until height) {
-            for (x in 0 until width) {
-                val dx = x - centerX
-                val dy = y - centerY
-                val dist = Math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
-                if (dist > radius) {
-                    pixels[y * width + x] = 0x00000000 // Transparent outside circle
-                }
-            }
-        }
-        bmp.setPixels(pixels, 0, width, 0, 0, width, height)
-        bmp.asImageBitmap()
-    }
-}
-
-/**
- * Living penguin logo (uses res/drawable/penguin_logo.png - a clean, centred circular logo).
- *  - pops in when the screen opens
- *  - floats gently and blinks by itself every 2-5 s (sometimes a quick double blink)
- *  - touch: it squishes in while the finger is down and pops back out on release,
- *    then reacts with a different animation each tap: happy hop, wiggle, spin, double blink + pop, shake "no"
- * Eye position below is measured on penguin_logo.png (fractions of the square image).
- */
-@Composable
-fun SmileyRobotMascot(
-    modifier: Modifier = Modifier
-) {
-    val infiniteTransition = rememberInfiniteTransition(label = "RobotFloatTransition")
-    val floatY by infiniteTransition.animateFloat(
-        initialValue = -3f,
-        targetValue = 3f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "FloatAnimation"
-    )
-
-    val blink = remember { Animatable(0f) }      // eyelid: 0 = open, 1 = closed
-    val happy = remember { Animatable(0f) }      // happy "^" eye: 0..1
-    val scale = remember { Animatable(0f) }      // starts at 0 -> pops in
-    val rotation = remember { Animatable(0f) }   // degrees
-    val hop = remember { Animatable(0f) }        // dp, negative = up
-    val nod = remember { Animatable(0f) }        // head nod tilt, degrees
-    val handOut = remember { Animatable(0f) }    // 0 = hidden, 1 = flipper out
-    val handWave = remember { Animatable(0f) }   // wave angle, degrees
-    val hiAlpha = remember { Animatable(0f) }    // "Hi!" bubble
-    val scope = rememberCoroutineScope()
-
-    suspend fun doBlink() {
-        blink.animateTo(1f, tween(durationMillis = 70))
-        blink.animateTo(0f, tween(durationMillis = 120))
-    }
-
-    // Pop in when it first appears
-    LaunchedEffect(Unit) {
-        scale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 180f))
-    }
-
-    // Never idle: every second do the next move
-    // blink -> happy hop -> wiggle -> happy spin -> double blink -> (repeat)
-    LaunchedEffect(Unit) {
-        delay(500L)
-        var step = 0
-        while (true) {
-            when (step % 5) {
-                0 -> launch { doBlink() }
-                1 -> { // happy hop
-                    launch { happy.animateTo(1f, tween(90)); delay(450L); happy.animateTo(0f, tween(120)) }
-                    launch {
-                        hop.animateTo(-16f, tween(140, easing = FastOutSlowInEasing))
-                        hop.animateTo(0f, spring(dampingRatio = 0.4f, stiffness = 400f))
-                    }
-                }
-                2 -> launch { // wiggle
-                    repeat(3) {
-                        rotation.animateTo(11f, tween(70))
-                        rotation.animateTo(-11f, tween(70))
-                    }
-                    rotation.animateTo(0f, tween(80))
-                }
-                3 -> { // happy spin
-                    launch { happy.animateTo(1f, tween(90)); delay(500L); happy.animateTo(0f, tween(120)) }
-                    launch {
-                        rotation.animateTo(360f, tween(650, easing = FastOutSlowInEasing))
-                        rotation.snapTo(0f)
-                    }
-                }
-                else -> { // double blink
-                    launch { doBlink(); delay(90L); doBlink() }
-                }
-            }
-            step++
-            delay(1000L)
-        }
-    }
-
-    // Tap: flipper comes out, waves "Hi!" and the head nods
-    var greeting by remember { mutableStateOf(false) }
-    fun sayHi() {
-        if (greeting) return
-        greeting = true
-        scope.launch {
-            launch { hiAlpha.animateTo(1f, tween(150)) }
-            launch { handOut.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 300f)) }
-            launch {
-                repeat(2) {
-                    nod.animateTo(14f, tween(180))
-                    nod.animateTo(-4f, tween(180))
-                }
-                nod.animateTo(0f, tween(120))
-            }
-            repeat(4) {
-                handWave.animateTo(22f, tween(150))
-                handWave.animateTo(-14f, tween(150))
-            }
-            handWave.animateTo(0f, tween(100))
-            launch { hiAlpha.animateTo(0f, tween(200)) }
-            handOut.animateTo(0f, tween(250))
-            greeting = false
-        }
-    }
-
-    Box(
-        modifier = modifier
-            .size(96.dp)
-            .graphicsLayer {
-                scaleX = scale.value
-                scaleY = scale.value
-                rotationZ = rotation.value
-                translationY = (floatY + hop.value) * density
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        // penguin face (clipped to circle)
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    rotationX = nod.value
-                    cameraDistance = 14f * density
-                }
-                .shadow(
-                    elevation = 16.dp,
-                    shape = CircleShape,
-                    ambientColor = Color(0x66A855F7),
-                    spotColor = Color(0xAA8B3DFF)
-                )
-                .clip(CircleShape)
-                .background(Color.Transparent)
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onPress = {
-                            scope.launch { scale.animateTo(0.88f, tween(80)) }
-                            val released = tryAwaitRelease()
-                            scope.launch { scale.animateTo(1f, spring(dampingRatio = 0.3f, stiffness = 450f)) }
-                            if (released) sayHi()
-                        }
-                    )
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.penguin_logo),
-                contentDescription = "Penguin mascot",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize()
-            )
-
-            // Eyelid drawn over the penguin's eye
-            Canvas(modifier = Modifier.matchParentSize()) {
-                val closed = maxOf(blink.value, happy.value)
-                if (closed > 0.01f) {
-                    val cx = size.width * 0.4475f
-                    val cy = size.height * 0.3594f
-                    val r = size.width * 0.0794f
-                    val lidR = r * 1.12f
-                    val lidBottom = cy - lidR + 2f * lidR * closed
-                    clipRect(left = cx - lidR, top = cy - lidR, right = cx + lidR, bottom = lidBottom) {
-                        drawCircle(color = Color(0xFFF6F7FA), radius = lidR, center = Offset(cx, cy))
-                    }
-                    if (happy.value > 0.6f) {
-                        drawArc(
-                            color = Color(0xFF002C60),
-                            startAngle = 200f,
-                            sweepAngle = 140f,
-                            useCenter = false,
-                            topLeft = Offset(cx - r * 0.9f, cy - r * 0.2f),
-                            size = Size(r * 1.8f, r * 1.1f),
-                            style = Stroke(width = r * 0.22f, cap = StrokeCap.Round)
-                        )
-                    } else if (closed > 0.85f) {
-                        drawArc(
-                            color = Color(0xFF002C60),
-                            startAngle = 20f,
-                            sweepAngle = 140f,
-                            useCenter = false,
-                            topLeft = Offset(cx - r * 0.9f, cy - r * 0.55f),
-                            size = Size(r * 1.8f, r * 1.1f),
-                            style = Stroke(width = r * 0.2f, cap = StrokeCap.Round)
-                        )
-                    }
-                }
-            }
-        }
-
-        // Flipper ("hand") that comes out of the right side and waves
-        Canvas(modifier = Modifier.matchParentSize()) {
-            val o = handOut.value
-            if (o > 0.01f) {
-                val shoulder = Offset(size.width * 0.86f, size.height * 0.70f)
-                val len = size.width * 0.42f * o
-                val wd = size.width * 0.15f
-                withTransform({ rotate(-35f + handWave.value, shoulder) }) {
-                    // arm pointing up-right from the shoulder
-                    drawRoundRect(
-                        color = Color(0xFF0B2A5B),
-                        topLeft = Offset(shoulder.x - wd / 2f, shoulder.y - len),
-                        size = Size(wd, len),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(wd / 2f, wd / 2f)
-                    )
-                    drawRoundRect(
-                        color = Color(0xFF5B8CFF),
-                        topLeft = Offset(shoulder.x - wd / 2f, shoulder.y - len),
-                        size = Size(wd, len),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(wd / 2f, wd / 2f),
-                        style = Stroke(width = 2.5f)
-                    )
-                }
-            }
-        }
-
-        // "Hi!" speech bubble
-        if (hiAlpha.value > 0.01f) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .wrapContentSize(unbounded = true)
-                    .offset(x = 34.dp, y = (-26).dp)
-                    .graphicsLayer {
-                        alpha = hiAlpha.value
-                        scaleX = 0.7f + 0.3f * hiAlpha.value
-                        scaleY = 0.7f + 0.3f * hiAlpha.value
-                    }
-                    .background(Color.White, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
-            ) {
-                Text("Hi! 👋", color = Color(0xFF3B1A8C), fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            }
-        }
-    }
-}
-
-// ==========================================
 // 2. AUTHENTICATION SYSTEM (SIGN UP FIRST, EMAIL & PASSWORD VALIDATION, FIREBASE)
 // ==========================================
 @Composable
@@ -674,6 +410,53 @@ fun AuthScreen(
         )
     }
 
+    // Penguin state
+    var focusedField by remember { mutableStateOf(AuthField.None) }
+    var loginSucceeded by remember { mutableStateOf(false) }
+    var isPulling by remember { mutableStateOf(false) }
+    var cardHeightPx by remember { mutableIntStateOf(0) }
+    val pull = remember { Animatable(0f) }   // 0 = card off screen, 1 = in place
+    val tug = remember { Animatable(0f) }    // the penguin's effort
+    val seat = remember { Animatable(0f) }   // 0 = top of screen, 1 = on the card
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(sheet) { focusedField = AuthField.None }
+
+    LaunchedEffect(sheet != AuthSheet.None) {
+        if (sheet == AuthSheet.None) {
+            delay(250)
+            pull.snapTo(0f)
+            seat.snapTo(0f)
+            return@LaunchedEffect
+        }
+        pull.snapTo(0f)
+        seat.snapTo(0f)
+        isPulling = true
+        snapshotFlow { cardHeightPx }.first { it > 0 }
+        delay(250)
+        // Three heaves: lean back and haul, then catch a breath.
+        for (target in listOf(0.34f, 0.68f, 1f)) {
+            coroutineScope {
+                launch { tug.animateTo(1f, tween(260, easing = FastOutSlowInEasing)) }
+                pull.animateTo(target, tween(340, easing = FastOutSlowInEasing))
+            }
+            tug.animateTo(0f, tween(170))
+        }
+        isPulling = false
+        seat.animateTo(1f, spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessLow))
+    }
+
+    val penguinMood = when {
+        loginSucceeded -> PenguinMood.SUCCESS
+        isPulling -> PenguinMood.PULLING
+        focusedField == AuthField.Password ->
+            if (isPasswordVisible) PenguinMood.PEEK else PenguinMood.PASSWORD
+        focusedField == AuthField.Confirm ->
+            if (isConfirmPasswordVisible) PenguinMood.PEEK else PenguinMood.PASSWORD
+        focusedField != AuthField.None -> PenguinMood.THINKING
+        else -> PenguinMood.IDLE
+    }
+
     fun open(next: AuthSheet) {
         errorMessage = null
         sheet = next
@@ -731,15 +514,19 @@ fun AuthScreen(
                 // Login with registered Email and Password
                 firebaseAuth.signInWithEmailAndPassword(emailInput.trim(), passwordInput)
                     .addOnCompleteListener { task ->
-                        isLoading = false
                         if (task.isSuccessful) {
                             val user = firebaseAuth.currentUser
                             val rawName = user?.displayName?.ifBlank { null } 
                                 ?: emailInput.substringBefore("@")
                             val displayName = rawName.replaceFirstChar { it.uppercase() }
                             Toast.makeText(context, "Welcome back, $displayName!", Toast.LENGTH_SHORT).show()
-                            onAuthSuccess(displayName)
+                            loginSucceeded = true
+                            scope.launch {
+                                delay(900)
+                                onAuthSuccess(displayName)
+                            }
                         } else {
+                            isLoading = false
                             errorMessage = task.exception?.localizedMessage ?: "Invalid email or password. Please check your credentials."
                         }
                     }
@@ -786,7 +573,8 @@ fun AuthScreen(
                 .statusBarsPadding()
                 .imePadding()
         ) {
-            val maxCardHeight = maxHeight * 0.76f
+            val penguinWidth = if (maxHeight < 480.dp) 96.dp else 132.dp
+            val maxCardHeight = minOf(maxHeight * 0.76f, maxHeight - penguinWidth / PENGUIN_ASPECT)
 
             // Logo, with Sign In / Sign Up directly below it, centred on the page.
             // When a card is open the logo moves to the top.
@@ -798,9 +586,8 @@ fun AuthScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (sheet == AuthSheet.None) Arrangement.Center else Arrangement.Top
             ) {
-                SmileyRobotMascot()
-
                 if (sheet == AuthSheet.None) {
+                    PenguinMascot(mood = PenguinMood.IDLE, width = 160.dp)
                     Spacer(modifier = Modifier.height(32.dp))
                     AuthButton(text = "Sign In", onClick = { open(AuthSheet.SignIn) })
                     Spacer(modifier = Modifier.height(14.dp))
@@ -819,11 +606,23 @@ fun AuthScreen(
             // Cards: each one slides up from the bottom
             AnimatedContent(
                 targetState = sheet,
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .onSizeChanged { cardHeightPx = it.height }
+                    .graphicsLayer {
+                        if (sheet != AuthSheet.None) {
+                            translationY = (1f - pull.value) * cardHeightPx
+                            alpha = if (pull.value > 0f) 1f else 0f
+                        }
+                    },
                 contentAlignment = Alignment.BottomCenter,
                 transitionSpec = {
-                    (slideInVertically(tween(280)) { it } togetherWith
-                        slideOutVertically(tween(200)) { it }).using(SizeTransform(clip = false))
+                    // The first card is hauled up by the penguin; later cards slide as before.
+                    val enter = if (initialState == AuthSheet.None) EnterTransition.None
+                        else slideInVertically(tween(280)) { it }
+                    (enter togetherWith slideOutVertically(tween(200)) { it })
+                        .using(SizeTransform(clip = false))
                 },
                 label = "AuthCard"
             ) { card ->
@@ -868,7 +667,10 @@ fun AuthScreen(
                                     singleLine = true,
                                     shape = RoundedCornerShape(26.dp),
                                     colors = inputColors,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().onFocusChanged {
+                                        if (it.isFocused) focusedField = AuthField.Name
+                                        else if (focusedField == AuthField.Name) focusedField = AuthField.None
+                                    },
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
                                 )
                             }
@@ -882,7 +684,10 @@ fun AuthScreen(
                                     singleLine = true,
                                     shape = RoundedCornerShape(26.dp),
                                     colors = inputColors,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().onFocusChanged {
+                                        if (it.isFocused) focusedField = AuthField.Email
+                                        else if (focusedField == AuthField.Email) focusedField = AuthField.None
+                                    },
                                     keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Email,
                                         imeAction = if (card == AuthSheet.SignIn) ImeAction.Next else ImeAction.Done
@@ -908,7 +713,10 @@ fun AuthScreen(
                                     singleLine = true,
                                     shape = RoundedCornerShape(26.dp),
                                     colors = inputColors,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().onFocusChanged {
+                                        if (it.isFocused) focusedField = AuthField.Password
+                                        else if (focusedField == AuthField.Password) focusedField = AuthField.None
+                                    },
                                     keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Password,
                                         imeAction = if (card == AuthSheet.SignIn) ImeAction.Done else ImeAction.Next
@@ -934,7 +742,10 @@ fun AuthScreen(
                                     singleLine = true,
                                     shape = RoundedCornerShape(26.dp),
                                     colors = inputColors,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().onFocusChanged {
+                                        if (it.isFocused) focusedField = AuthField.Confirm
+                                        else if (focusedField == AuthField.Confirm) focusedField = AuthField.None
+                                    },
                                     keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Password,
                                         imeAction = ImeAction.Done
@@ -1005,11 +816,45 @@ fun AuthScreen(
                     }
                 }
             }
+
+            if (sheet != AuthSheet.None) {
+                val boxHeightPx = constraints.maxHeight.toFloat()
+                val penguinHeightPx = with(LocalDensity.current) { (penguinWidth / PENGUIN_ASPECT).toPx() }
+                val topPx = with(LocalDensity.current) { 16.dp.toPx() }
+                fun penguinTop(): Float {
+                    val sitting = (boxHeightPx - cardHeightPx - penguinHeightPx).coerceAtLeast(0f)
+                    return topPx + (sitting - topPx) * seat.value
+                }
+
+                // Ropes from the flippers down to the card while pulling
+                if (isPulling) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val from = penguinTop() + penguinHeightPx * (0.97f - 0.06f * tug.value)
+                        val to = boxHeightPx - cardHeightPx * pull.value
+                        val half = penguinWidth.toPx() * 0.22f
+                        for (side in listOf(-1f, 1f)) {
+                            val x = size.width / 2f + side * half
+                            drawLine(Color(0xFFA5B4FC), Offset(x, from), Offset(x, to), 3.dp.toPx(), StrokeCap.Round)
+                        }
+                    }
+                }
+
+                PenguinMascot(
+                    mood = penguinMood,
+                    width = penguinWidth,
+                    tug = { tug.value },
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset { IntOffset(0, penguinTop().toInt()) }
+                )
+            }
         }
     }
 }
 
 private enum class AuthSheet { None, SignIn, SignUpDetails, SignUpPassword }
+
+private enum class AuthField { None, Name, Email, Password, Confirm }
 
 @Composable
 private fun AuthButton(
@@ -1115,7 +960,7 @@ fun WelcomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            SmileyRobotMascot()
+            PenguinMascot(mood = PenguinMood.IDLE, width = 140.dp)
 
             Spacer(modifier = Modifier.height(20.dp))
 
