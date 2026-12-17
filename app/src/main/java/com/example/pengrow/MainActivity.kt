@@ -793,7 +793,7 @@ fun AuthScreen(
                 .statusBarsPadding()
                 .imePadding()
         ) {
-            val penguinHeight = if (maxHeight < 560.dp) 140.dp else 220.dp
+            val penguinHeight = if (maxHeight < 560.dp) 120.dp else 185.dp
             val maxCardHeight = minOf(maxHeight * 0.76f, maxHeight - penguinHeight * PENGUIN_ABOVE_CARD)
 
             // True only for the card that arrives from the start screen, which the penguin pulls up
