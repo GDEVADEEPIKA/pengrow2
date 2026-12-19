@@ -637,7 +637,6 @@ fun AuthScreen(
                     ) {
                         // Holds the card's top edge and slides up with it
                         CardPenguin(
-                            thinking = typing,
                             height = penguinHeight,
                             modifier = Modifier
                                 .align(Alignment.End)      // right corner, not the middle

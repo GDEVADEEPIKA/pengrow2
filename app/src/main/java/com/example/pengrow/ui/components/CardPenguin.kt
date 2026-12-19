@@ -41,39 +41,14 @@ private val Beak = Color(0xFF3B1465)
 /**
  * A half penguin peeking over the card's top edge with its flippers resting on top of the card.
  *
- * @param thinking while the person is typing: head tilts, eyes look up at the thought bubble,
- *                 one flipper goes to its chin.
  * @param height   how much of the penguin is visible above the card edge.
  */
 @Composable
 fun CardPenguin(
-    thinking: Boolean,
     height: Dp,
     modifier: Modifier = Modifier
 ) {
-    val think by animateFloatAsState(
-        targetValue = if (thinking) 1f else 0f,
-        animationSpec = tween(250, easing = FastOutSlowInEasing),
-        label = "think"
-    )
-
-    val loop = rememberInfiniteTransition(label = "penguin")
-    // slow sway while thinking
-    val sway by loop.animateFloat(
-        initialValue = -1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "sway"
-    )
-    // phase 0..1 for the thought-bubble dots
-    val dots by loop.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing)),
-        label = "dots"
-    )
-
-    val width = height * 2.1f          // wide enough for the flippers and the bubble
+    val width = height * 2.1f          // wide enough for the flippers
     val flipperDrop = height * 0.2f    // flippers lie a little over the card, below the edge line
 
     Canvas(
@@ -88,16 +63,13 @@ fun CardPenguin(
     ) {
         val w = size.width
         val h = height.toPx()           // y of the card edge
-        val cx = w * 0.68f              // penguin sits right of centre, bubble goes on its left
+        val cx = w * 0.68f              // penguin sits right of centre
         val r = h * 0.40f               // head radius
 
-        drawFlipper(cx, h, r, left = true, lift = 0f, sway = sway * think)
+        drawFlipper(cx, h, r, left = true)
         drawBody(cx, h, r)
-        drawHead(cx, h, r, think, sway)
-        // right flipper last when thinking so it passes in front of the chin
-        drawFlipper(cx, h, r, left = false, lift = think, sway = sway * think)
-
-        if (think > 0.01f) drawBubble(cx - r * 1.45f, h * 0.18f, think, dots)
+        drawHead(cx, h, r)
+        drawFlipper(cx, h, r, left = false)
     }
 }
 
@@ -111,16 +83,16 @@ private fun DrawScope.drawBody(cx: Float, edge: Float, r: Float) {
     }
 }
 
-private fun DrawScope.drawHead(cx: Float, edge: Float, r: Float, think: Float, sway: Float) {
+private fun DrawScope.drawHead(cx: Float, edge: Float, r: Float) {
     val pivot = Offset(cx, edge - r * 0.95f)           // neck
-    rotate(degrees = think * (8f + sway * 2.5f), pivot = pivot) {
+    run {
         val c = Offset(cx, edge - r * 1.55f)
         // head
         drawCircle(Purple, r, c)
         // white face patch
         drawOval(Color.White, Offset(c.x - r * 0.82f, c.y - r * 0.42f), Size(r * 1.64f, r * 1.28f))
-        // eyes: they glance up (toward the thought bubble) while thinking
-        val look = Offset(-r * 0.10f * think, -r * 0.14f * think)
+        // eyes
+        val look = Offset.Zero
         val ex = r * 0.36f
         val ey = c.y + r * 0.08f
         val eyeR = r * 0.2f
@@ -130,12 +102,12 @@ private fun DrawScope.drawHead(cx: Float, edge: Float, r: Float, think: Float, s
         drawCircle(PurpleDark, eyeR * 0.45f, Offset(c.x - ex + look.x, ey + look.y))
         // right eye: simple dot, like the sketch
         drawCircle(PurpleDark, eyeR * 0.75f, Offset(c.x + ex + look.x, ey + look.y))
-        // eyebrows; the right one rises while thinking
+        // eyebrows
         val brow = Stroke(width = r * 0.07f, cap = StrokeCap.Round)
         val by = ey - eyeR * 1.7f
-        drawLine(PurpleDark, Offset(c.x - ex - eyeR, by), Offset(c.x - ex + eyeR * 0.8f, by - eyeR * 0.25f * think),
+        drawLine(PurpleDark, Offset(c.x - ex - eyeR, by), Offset(c.x - ex + eyeR * 0.8f, by - eyeR * 0.25f),
             strokeWidth = brow.width, cap = StrokeCap.Round)
-        drawLine(PurpleDark, Offset(c.x + ex - eyeR * 0.8f, by - eyeR * 0.5f * think), Offset(c.x + ex + eyeR, by - eyeR * 1.0f * think),
+        drawLine(PurpleDark, Offset(c.x + ex - eyeR * 0.8f, by - eyeR * 0.5f), Offset(c.x + ex + eyeR, by - eyeR * 1.0f),
             strokeWidth = brow.width, cap = StrokeCap.Round)
         // little beak
         val beak = Path().apply {
@@ -150,16 +122,13 @@ private fun DrawScope.drawHead(cx: Float, edge: Float, r: Float, think: Float, s
 
 /**
  * A flipper resting on top of the card edge, going out to the side and slightly over the card.
- * When [lift] > 0 the right one swings up to the chin ("hmm").
  */
-private fun DrawScope.drawFlipper(cx: Float, edge: Float, r: Float, left: Boolean, lift: Float, sway: Float) {
+private fun DrawScope.drawFlipper(cx: Float, edge: Float, r: Float, left: Boolean) {
     val dir = if (left) -1f else 1f
     val shoulder = Offset(cx + dir * r * 0.92f, edge - r * 0.55f)
-    // rest: flat on the edge pointing outward and a bit down; lift: up toward the chin
+    // flat on the edge, pointing outward and a bit down
     val restAngle = dir * 62f                      // degrees from straight down
-    val chinAngle = dir * 215f                     // swings round the front towards the chin
-    val angle = restAngle + (chinAngle - restAngle) * lift + sway * 3f
-    rotate(degrees = angle, pivot = shoulder) {
+    rotate(degrees = restAngle, pivot = shoulder) {
         val len = r * 1.25f
         val wd = r * 0.34f
         val path = Path().apply {
@@ -178,28 +147,5 @@ private fun DrawScope.drawFlipper(cx: Float, edge: Float, r: Float, left: Boolea
         }
         drawPath(path, PurpleDark)
         drawPath(path, PurpleLight, style = Stroke(width = r * 0.05f))
-    }
-}
-
-private fun DrawScope.drawBubble(right: Float, top: Float, alpha: Float, dots: Float) {
-    val bw = 46.dp.toPx()
-    val bh = 26.dp.toPx()
-    val left = right - bw
-    val bubble = Color.White.copy(alpha = alpha)
-    val edgeColor = PurpleLight.copy(alpha = 0.5f * alpha)
-    val corner = CornerRadius(bh / 2, bh / 2)
-    drawRoundRect(bubble, Offset(left, top), Size(bw, bh), corner)
-    drawRoundRect(edgeColor, Offset(left, top), Size(bw, bh), corner, style = Stroke(1.dp.toPx()))
-    // tail dots towards the penguin
-    drawCircle(bubble, 3.dp.toPx(), Offset(right + 3.dp.toPx(), top + bh - 2.dp.toPx()))
-    drawCircle(bubble, 1.8.dp.toPx(), Offset(right + 8.dp.toPx(), top + bh + 2.dp.toPx()))
-    // three dots that pulse one after another
-    for (i in 0..2) {
-        val p = (sin((dots - i * 0.18f) * 2f * Math.PI.toFloat()) + 1f) / 2f
-        drawCircle(
-            color = Purple.copy(alpha = (0.35f + 0.65f * p) * alpha),
-            radius = (2.4f + 1.2f * p).dp.toPx(),
-            center = Offset(left + bw * (0.28f + 0.22f * i), top + bh / 2)
-        )
     }
 }
