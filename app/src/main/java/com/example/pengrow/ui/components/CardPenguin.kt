@@ -57,15 +57,12 @@ fun CardPenguin(
 ) {
     // Three pulls (400ms each, same as the card's slide): lean back, dig in, tug, come forward.
     val heave = remember { Animatable(0f) }
-    // Smaller while pulling, then grows to its normal size
-    val scaleNow = remember { Animatable(if (hauling) 0.7f else 1f) }
     LaunchedEffect(Unit) {
         if (hauling) {
             repeat(3) {
                 heave.animateTo(1f, tween(240, easing = FastOutSlowInEasing))
                 heave.animateTo(0f, tween(160))
             }
-            scaleNow.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
         }
     }
 
@@ -106,10 +103,9 @@ fun CardPenguin(
                 .size(width = height * ASPECT, height = height)
                 .graphicsLayer {
                     transformOrigin = TransformOrigin(0.5f, 1f)   // pivots on its feet
-                    scaleX = scaleNow.value
                     // pulling: lean back and squash a little; thinking: head tilt with a gentle sway
                     rotationZ = -9f * heave.value + think * (7f + sway * 2.5f)
-                    scaleY = scaleNow.value * (1f - 0.05f * heave.value)
+                    scaleY = 1f - 0.05f * heave.value
                     translationX = -3f * density * heave.value
                 }
         )
