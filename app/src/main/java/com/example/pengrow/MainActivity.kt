@@ -902,7 +902,7 @@ fun PasswordRuleItem(
 // ==========================================
 // 3. SUCCESSFUL LOGIN / WELCOME SCREEN (DASHBOARD)
 // ==========================================
-private data class RobotType(val name: String, val description: String)
+private data class RobotType(val name: String)
 
 @Composable
 fun WelcomeScreen(
@@ -911,10 +911,10 @@ fun WelcomeScreen(
     onLogout: () -> Unit
 ) {
     val robotTypes = listOf(
-        RobotType("Restaurant Bot", "For dining, room service & cafe delivery"),
-        RobotType("Event Bot", "For exhibitions, guides & event engagement"),
-        RobotType("Hospital Bot", "For medicine delivery & patient assistance"),
-        RobotType("Jewellery Store Bot", "For luxury retail & showcase guidance")
+        RobotType("Restaurant Mode"),
+        RobotType("Event Mode"),
+        RobotType("Hospital Mode"),
+        RobotType("Jewellery Store Mode")
     )
     var selected by remember { mutableStateOf(robotTypes[0].name) }
     var notReadyMessage by remember { mutableStateOf<String?>(null) }
@@ -926,7 +926,7 @@ fun WelcomeScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 24.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -951,7 +951,7 @@ fun WelcomeScreen(
             Spacer(modifier = Modifier.height(28.dp))
 
             Text(
-                text = "Select Robot Type",
+                text = "Select Mode",
                 style = MaterialTheme.typography.titleMedium,
                 color = Color(0xFF2E1065),
                 modifier = Modifier.fillMaxWidth()
@@ -959,59 +959,66 @@ fun WelcomeScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            robotTypes.forEach { robot ->
-                val isSelected = robot.name == selected
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = if (isSelected) Color(0x33A78BFA) else Color(0xB3FFFFFF),
-                    border = androidx.compose.foundation.BorderStroke(
-                        if (isSelected) 2.dp else 1.dp,
-                        if (isSelected) Color(0xFF7C3AED) else Color(0x40A78BFA)
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
-                        .clickable {
-                            selected = robot.name
-                            if (robot.name == "Restaurant Bot") {
-                                notReadyMessage = null
-                                onContinue()           // only the Restaurant Bot opens the HMI
-                            } else {
-                                notReadyMessage = "${robot.name} is not ready yet"
-                            }
-                        }
-                ) {
-                    Row(
+            // All cards share the same height, width, padding and corner radius so they line up exactly.
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                robotTypes.forEach { robot ->
+                    val isSelected = robot.name == selected
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = if (isSelected) Color(0x33A78BFA) else Color(0xB3FFFFFF),
+                        border = androidx.compose.foundation.BorderStroke(
+                            if (isSelected) 2.dp else 1.dp,
+                            if (isSelected) Color(0xFF7C3AED) else Color(0x40A78BFA)
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .height(64.dp)
+                            .clickable {
+                                selected = robot.name
+                                if (robot.name == "Restaurant Mode") {
+                                    notReadyMessage = null
+                                    onContinue()           // only Restaurant Mode opens the HMI
+                                } else {
+                                    notReadyMessage = "${robot.name} is not ready yet"
+                                }
+                            }
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 20.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
                                 text = robot.name,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF2E1065)
+                                color = Color(0xFF2E1065),
+                                modifier = Modifier.weight(1f)
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = robot.description,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF6B5B95)
-                            )
-                        }
-                        if (isSelected) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = "Selected",
-                                tint = Color(0xFF7C3AED),
-                                modifier = Modifier.size(28.dp)
-                            )
+                            // Fixed 28dp slot so the text never shifts when the check appears.
+                            Box(
+                                modifier = Modifier.size(28.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = "Selected",
+                                        tint = Color(0xFF7C3AED),
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             notReadyMessage?.let { message ->
                 Text(

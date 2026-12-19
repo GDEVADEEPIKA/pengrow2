@@ -34,7 +34,7 @@ private const val EDGE_Y = 201f         // y of the card's top edge inside the s
 /**
  * A tiny half penguin on the card's top edge. Its hands rest on the edge.
  * It rises up from behind the card as the card slides in, and while the person is typing
- * ([thinking]) it puts its hands behind its head and looks up, as in the reference video.
+ * ([thinking]) it puts one hand on its head and looks up with a slight tilt.
  *
  * @param height how much of the penguin shows above the card edge.
  */
