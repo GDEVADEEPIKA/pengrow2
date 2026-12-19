@@ -33,10 +33,10 @@ import kotlin.math.sin
 /** Only the top half of the penguin shows; the rest is "behind" the card, so all of [height] is above the edge. */
 const val PENGUIN_ABOVE_CARD = 1f
 
-private val Purple = Color(0xFF7C3AED)
-private val PurpleDark = Color(0xFF5B21B6)
+private val Purple = Color(0xFF32105D)
+private val PurpleDark = Color(0xFF2A0D4F)
 private val PurpleLight = Color(0xFFA78BFA)
-private val Beak = Color(0xFFFBBF24)
+private val Beak = Color(0xFF3B1465)
 
 /**
  * A half penguin peeking over the card's top edge with its flippers resting on top of the card.
@@ -177,7 +177,7 @@ private fun DrawScope.drawFlipper(cx: Float, edge: Float, r: Float, left: Boolea
             close()
         }
         drawPath(path, PurpleDark)
-        drawPath(path, Purple.copy(alpha = 0.55f), style = Stroke(width = r * 0.05f))
+        drawPath(path, PurpleLight, style = Stroke(width = r * 0.05f))
     }
 }
 
@@ -197,7 +197,7 @@ private fun DrawScope.drawBubble(right: Float, top: Float, alpha: Float, dots: F
     for (i in 0..2) {
         val p = (sin((dots - i * 0.18f) * 2f * Math.PI.toFloat()) + 1f) / 2f
         drawCircle(
-            color = Color(0xFF7C3AED).copy(alpha = (0.35f + 0.65f * p) * alpha),
+            color = Purple.copy(alpha = (0.35f + 0.65f * p) * alpha),
             radius = (2.4f + 1.2f * p).dp.toPx(),
             center = Offset(left + bw * (0.28f + 0.22f * i), top + bh / 2)
         )
