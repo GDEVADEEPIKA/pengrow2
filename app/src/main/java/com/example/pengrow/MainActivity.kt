@@ -599,17 +599,21 @@ fun AuthScreen(
             ) {
                 if (sheet == AuthSheet.None) {
                     SmileyRobotMascot()
-                    Spacer(modifier = Modifier.height(32.dp))
-                    AuthButton(text = "Sign In", onClick = { open(AuthSheet.SignIn) })
-                    Spacer(modifier = Modifier.height(14.dp))
-                    OutlinedButton(
-                        onClick = { open(AuthSheet.SignUpDetails) },
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        shape = RoundedCornerShape(26.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF7C3AED)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF5B21B6))
+                    Spacer(modifier = Modifier.height(36.dp))
+                    Column(
+                        modifier = Modifier.fillMaxWidth().widthIn(max = 400.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text("Sign Up", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        AuthButton(text = "Sign In", onClick = { open(AuthSheet.SignIn) })
+                        OutlinedButton(
+                            onClick = { open(AuthSheet.SignUpDetails) },
+                            modifier = Modifier.fillMaxWidth().height(52.dp),
+                            shape = RoundedCornerShape(26.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFF7C3AED)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF5B21B6))
+                        ) {
+                            Text("Sign Up", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -641,7 +645,7 @@ fun AuthScreen(
                             height = penguinHeight,
                             modifier = Modifier
                                 .align(Alignment.End)      // right corner, not the middle
-                                .padding(end = 20.dp)
+                                .padding(end = 24.dp)
                                 .zIndex(1f)
                         )
                         Surface(
@@ -655,8 +659,8 @@ fun AuthScreen(
                                 modifier = Modifier
                                     .verticalScroll(rememberScrollState())
                                     .navigationBarsPadding()
-                                    .padding(28.dp),
-                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                                    .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 24.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 Text(
                                     text = when (card) {
@@ -666,11 +670,23 @@ fun AuthScreen(
                                     },
                                     style = MaterialTheme.typography.headlineMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF2E1065)
+                                    color = Color(0xFF2E1065),
+                                    modifier = Modifier.padding(bottom = 2.dp)
                                 )
 
                                 errorMessage?.let {
-                                    Text(it, style = MaterialTheme.typography.bodySmall, color = Color(0xFFDC2626))
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = Color(0x14DC2626),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            it,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = Color(0xFFDC2626),
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                                        )
+                                    }
                                 }
 
                                 if (card == AuthSheet.SignUpDetails) {
@@ -788,23 +804,15 @@ fun AuthScreen(
                                 if (card == AuthSheet.SignIn) {
                                     Text(
                                         text = "Forgot Password?",
-                                        style = MaterialTheme.typography.labelMedium,
+                                        style = MaterialTheme.typography.labelLarge,
                                         color = Color(0xFF7C3AED),
                                         fontWeight = FontWeight.SemiBold,
                                         modifier = Modifier
                                             .align(Alignment.End)
+                                            .offset(y = (-6).dp)
                                             .clickable { showForgotPasswordDialog = true }
                                     )
                                 }
-
-                                Text(
-                                    text = if (card == AuthSheet.SignIn) "New here? Sign Up" else "Already have an account? Sign In",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = Color(0xFF7C3AED),
-                                    modifier = Modifier.clickable {
-                                        open(if (card == AuthSheet.SignIn) AuthSheet.SignUpDetails else AuthSheet.SignIn)
-                                    }
-                                )
 
                                 AuthButton(
                                     text = when (card) {
@@ -815,6 +823,27 @@ fun AuthScreen(
                                     loading = isLoading,
                                     onClick = { if (card == AuthSheet.SignUpDetails) continueSignUp() else submit() }
                                 )
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = if (card == AuthSheet.SignIn) "New here? " else "Already have an account? ",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = Color(0xFF6B5B95)
+                                    )
+                                    Text(
+                                        text = if (card == AuthSheet.SignIn) "Sign Up" else "Sign In",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = Color(0xFF7C3AED),
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.clickable {
+                                            open(if (card == AuthSheet.SignIn) AuthSheet.SignUpDetails else AuthSheet.SignIn)
+                                        }
+                                    )
+                                }
                             }
                         }
                     }

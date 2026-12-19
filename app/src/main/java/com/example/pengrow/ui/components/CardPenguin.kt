@@ -28,8 +28,8 @@ import com.example.pengrow.R
 const val PENGUIN_ABOVE_CARD = 1f
 
 private const val SPRITE_W = 262f       // penguin_rest.png / penguin_think.png
-private const val SPRITE_H = 240f
-private const val EDGE_Y = 201f         // y of the card's top edge inside the sprite (hands hang below it)
+private const val SPRITE_H = 236f
+private const val EDGE_Y = 195f         // y of the card's top edge inside the sprite: body ends at 196, hands hang below it
 
 /**
  * A tiny half penguin on the card's top edge. Its hands rest on the edge.
