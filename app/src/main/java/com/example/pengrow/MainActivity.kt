@@ -584,7 +584,7 @@ fun AuthScreen(
                 .statusBarsPadding()
                 .imePadding()
         ) {
-            val penguinHeight = if (maxHeight < 560.dp) 64.dp else 84.dp
+            val penguinHeight = 54.dp   // tiny, about 1 cm
             val maxCardHeight = minOf(maxHeight * 0.76f, maxHeight - penguinHeight * PENGUIN_ABOVE_CARD)
 
             // Logo, with Sign In / Sign Up directly below it, centred on the page.
@@ -621,7 +621,7 @@ fun AuthScreen(
                 contentAlignment = Alignment.BottomCenter,
                 transitionSpec = {
                     // One quick slide: the card and the penguin on its edge glide up together
-                    (slideInVertically(tween(220, easing = FastOutSlowInEasing)) { it } togetherWith
+                    (slideInVertically(tween(300, easing = FastOutSlowInEasing)) { it } togetherWith
                         slideOutVertically(tween(160, easing = FastOutSlowInEasing)) { it })
                         .using(SizeTransform(clip = false))
                 },
@@ -637,10 +637,11 @@ fun AuthScreen(
                     ) {
                         // Holds the card's top edge and slides up with it
                         CardPenguin(
+                            thinking = typing,
                             height = penguinHeight,
                             modifier = Modifier
                                 .align(Alignment.End)      // right corner, not the middle
-                                .padding(end = 24.dp)
+                                .padding(end = 20.dp)
                                 .zIndex(1f)
                         )
                         Surface(
