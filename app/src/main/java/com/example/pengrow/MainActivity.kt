@@ -410,15 +410,15 @@ fun AuthScreen(
                     text = "Reset Password",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF0F172A)
+                    color = Color(0xFF2E1065)
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        text = "Enter your registered email address to receive a password reset verification link.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF64748B)
+                        text = "Enter your email to get a reset link.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color(0xFF4C3B7A)
                     )
 
                     resetError?.let {
@@ -479,20 +479,20 @@ fun AuthScreen(
 
     fun submit() {
         if (emailInput.isBlank() || passwordInput.isBlank()) {
-            errorMessage = "Please fill in all required fields."
+            errorMessage = "Please fill in all fields."
             return
         }
         if (!isEmailValid) {
-            errorMessage = "Please enter a valid email address (e.g. user@gmail.com)."
+            errorMessage = "Enter a valid email address."
             return
         }
         if (isSignUp) {
             if (!isPasswordValid) {
-                errorMessage = "Password does not meet all security requirements."
+                errorMessage = "Password doesn't meet all requirements."
                 return
             }
             if (!isConfirmPasswordValid) {
-                errorMessage = "Password and confirm password do not match."
+                errorMessage = "Passwords don't match."
                 return
             }
         }
@@ -551,8 +551,8 @@ fun AuthScreen(
 
     fun continueSignUp() {
         when {
-            nameInput.isBlank() -> errorMessage = "Please enter your name."
-            !isEmailValid -> errorMessage = "Please enter a valid email address (e.g. user@gmail.com)."
+            nameInput.isBlank() -> errorMessage = "Enter your name."
+            !isEmailValid -> errorMessage = "Enter a valid email address."
             else -> open(AuthSheet.SignUpPassword)
         }
     }
@@ -563,16 +563,16 @@ fun AuthScreen(
     }
 
     val inputColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = Color(0xFF2E1065),
-        unfocusedTextColor = Color(0xFF2E1065),
+        focusedTextColor = Color(0xFF1E0B4B),
+        unfocusedTextColor = Color(0xFF1E0B4B),
         focusedLabelColor = Color(0xFF7C3AED),
-        unfocusedLabelColor = Color(0xFF7C6F9B),
+        unfocusedLabelColor = Color(0xFF5B4B8A),
         focusedLeadingIconColor = Color(0xFF7C3AED),
-        unfocusedLeadingIconColor = Color(0xFF7C6F9B),
+        unfocusedLeadingIconColor = Color(0xFF5B4B8A),
         focusedTrailingIconColor = Color(0xFF7C3AED),
-        unfocusedTrailingIconColor = Color(0xFF7C6F9B),
+        unfocusedTrailingIconColor = Color(0xFF5B4B8A),
         focusedBorderColor = Color(0xFF7C3AED),
-        unfocusedBorderColor = Color(0x80A78BFA),
+        unfocusedBorderColor = Color(0xB3A78BFA),
         focusedContainerColor = Color(0xE6FFFFFF),
         unfocusedContainerColor = Color(0xB3FFFFFF)
     )
@@ -778,19 +778,19 @@ fun AuthScreen(
                                                 isValid = hasMinLength
                                             )
                                             PasswordRuleItem(
-                                                label = "One uppercase letter (A-Z)",
+                                                label = "One uppercase letter",
                                                 isValid = hasUppercase
                                             )
                                             PasswordRuleItem(
-                                                label = "One lowercase letter (a-z)",
+                                                label = "One lowercase letter",
                                                 isValid = hasLowercase
                                             )
                                             PasswordRuleItem(
-                                                label = "One number (0-9)",
+                                                label = "One number",
                                                 isValid = hasNumber
                                             )
                                             PasswordRuleItem(
-                                                label = "One special character (!@#$%^&*)",
+                                                label = "One special character",
                                                 isValid = hasSpecialChar
                                             )
                                             PasswordRuleItem(
@@ -832,7 +832,7 @@ fun AuthScreen(
                                     Text(
                                         text = if (card == AuthSheet.SignIn) "New here? " else "Already have an account? ",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = Color(0xFF6B5B95)
+                                        color = Color(0xFF4C3B7A)
                                     )
                                     Text(
                                         text = if (card == AuthSheet.SignIn) "Sign Up" else "Sign In",
@@ -895,7 +895,7 @@ fun PasswordRuleItem(
     isValid: Boolean
 ) {
     val animatedColor by animateColorAsState(
-        targetValue = if (isValid) Color(0xFF16A34A) else Color(0xFF7C6F9B),
+        targetValue = if (isValid) Color(0xFF16A34A) else Color(0xFF5B4B8A),
         label = "RuleColor"
     )
 
@@ -916,7 +916,7 @@ fun PasswordRuleItem(
                 modifier = Modifier
                     .size(6.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF7C6F9B))
+                    .background(Color(0xFF5B4B8A))
             )
         }
         Text(

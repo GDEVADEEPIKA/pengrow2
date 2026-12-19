@@ -24,3 +24,5 @@ html body .pg-glass.pg-order-drawer.pg-order-drawer,html body .dashboard-shell .
 .pg-steps>div:nth-child(odd){width:46px;flex:0 0 46px}
 .pg-steps>div:nth-child(even){flex:1 1 0!important;margin:9px -11px 0!important}.dashboard-shell[data-template=template1]{--drawer-tint:70,90,44}.dashboard-shell[data-template=template2]{--drawer-tint:156,82,44}.dashboard-shell[data-template=template3]{--drawer-tint:12,24,40}.dashboard-shell[data-template=template4]{--drawer-tint:140,42,40}.dashboard-shell[data-template=template5]{--drawer-tint:96,52,24}.dashboard-shell[data-template=template6]{--drawer-tint:84,98,62}
 .pg-order-drawer button[style*="font-weight: 800"]{background:rgba(0,0,0,.34)!important;filter:brightness(1.55);text-shadow:none}
+
+.lav-field::placeholder{color:#6b5b95;opacity:1}
