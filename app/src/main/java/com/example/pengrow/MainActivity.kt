@@ -587,13 +587,6 @@ fun AuthScreen(
             val penguinHeight = if (maxHeight < 560.dp) 64.dp else 84.dp
             val maxCardHeight = minOf(maxHeight * 0.76f, maxHeight - penguinHeight * PENGUIN_ABOVE_CARD)
 
-            // True only for the card that arrives from the start screen, which the penguin pulls up
-            var cardWasOpen by remember { mutableStateOf(false) }
-            LaunchedEffect(sheet) {
-                delay(1300)
-                cardWasOpen = sheet != AuthSheet.None
-            }
-
             // Logo, with Sign In / Sign Up directly below it, centred on the page.
             // When a card is open the logo moves to the top.
             Column(
@@ -627,14 +620,10 @@ fun AuthScreen(
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
                 contentAlignment = Alignment.BottomCenter,
                 transitionSpec = {
-                    // Card and penguin come up together, in three pulls the first time
-                    val pulls = Easing { t ->
-                        if (t >= 1f) 1f else ((t * 3).toInt() + FastOutSlowInEasing.transform(t * 3 % 1f)) / 3f
-                    }
-                    val enter: FiniteAnimationSpec<IntOffset> =
-                        if (initialState == AuthSheet.None) tween(1200, easing = pulls) else tween(280)
-                    (slideInVertically(enter) { it } togetherWith
-                        slideOutVertically(tween(200)) { it }).using(SizeTransform(clip = false))
+                    // One quick slide: the card and the penguin on its edge glide up together
+                    (slideInVertically(tween(220, easing = FastOutSlowInEasing)) { it } togetherWith
+                        slideOutVertically(tween(160, easing = FastOutSlowInEasing)) { it })
+                        .using(SizeTransform(clip = false))
                 },
                 label = "AuthCard"
             ) { card ->
@@ -642,7 +631,6 @@ fun AuthScreen(
                     Spacer(modifier = Modifier.fillMaxWidth())
                 } else {
                     var typing by remember { mutableStateOf(false) }
-                    val hauling = remember { !cardWasOpen }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.onFocusChanged { typing = it.hasFocus }
@@ -650,7 +638,6 @@ fun AuthScreen(
                         // Holds the card's top edge and slides up with it
                         CardPenguin(
                             thinking = typing,
-                            hauling = hauling,
                             height = penguinHeight,
                             modifier = Modifier
                                 .align(Alignment.End)      // right corner, not the middle
