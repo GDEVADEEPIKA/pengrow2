@@ -515,7 +515,7 @@ fun SmileyRobotMascot(
                     }
                     if (happy.value > 0.6f) {
                         drawArc(
-                            color = Color(0xFF002C60),
+                            color = Color(0xFF6D28D9),
                             startAngle = 200f,
                             sweepAngle = 140f,
                             useCenter = false,
@@ -525,7 +525,7 @@ fun SmileyRobotMascot(
                         )
                     } else if (closed > 0.85f) {
                         drawArc(
-                            color = Color(0xFF002C60),
+                            color = Color(0xFF6D28D9),
                             startAngle = 20f,
                             sweepAngle = 140f,
                             useCenter = false,
@@ -548,13 +548,13 @@ fun SmileyRobotMascot(
                 withTransform({ rotate(-35f + handWave.value, shoulder) }) {
                     // arm pointing up-right from the shoulder
                     drawRoundRect(
-                        color = Color(0xFF0B2A5B),
+                        color = Color(0xFF6D28D9),
                         topLeft = Offset(shoulder.x - wd / 2f, shoulder.y - len),
                         size = Size(wd, len),
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius(wd / 2f, wd / 2f)
                     )
                     drawRoundRect(
-                        color = Color(0xFF5B8CFF),
+                        color = Color(0xFFA78BFA),
                         topLeft = Offset(shoulder.x - wd / 2f, shoulder.y - len),
                         size = Size(wd, len),
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius(wd / 2f, wd / 2f),
