@@ -27,6 +27,7 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -147,6 +148,19 @@ enum class Screen {
 fun AppNavigation() {
     var currentScreen by rememberSaveable { mutableStateOf(Screen.VideoIntro) }
     var userName by rememberSaveable { mutableStateOf("") }
+
+    // Light screens (auth, welcome, HMI) need dark status/nav bar icons; the black intro video needs light ones.
+    val activity = LocalContext.current as? ComponentActivity
+    DisposableEffect(currentScreen) {
+        val transparent = android.graphics.Color.TRANSPARENT
+        val style = if (currentScreen == Screen.VideoIntro) {
+            SystemBarStyle.dark(transparent)
+        } else {
+            SystemBarStyle.light(transparent, transparent)
+        }
+        activity?.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        onDispose { }
+    }
 
     Crossfade(
         targetState = currentScreen,
@@ -772,18 +786,18 @@ fun AuthScreen(
     }
 
     val inputColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = Color(0xFFF8FAFC),
-        unfocusedTextColor = Color(0xFFF8FAFC),
-        focusedLabelColor = Color(0xFFA5B4FC),
-        unfocusedLabelColor = Color(0xFF94A3B8),
-        focusedLeadingIconColor = Color(0xFFA5B4FC),
-        unfocusedLeadingIconColor = Color(0xFF94A3B8),
-        focusedTrailingIconColor = Color(0xFFA5B4FC),
-        unfocusedTrailingIconColor = Color(0xFF94A3B8),
-        focusedBorderColor = Color(0xFFA5B4FC),
-        unfocusedBorderColor = Color(0x55A5B4FC),
-        focusedContainerColor = Color(0x33000000),
-        unfocusedContainerColor = Color(0x22000000)
+        focusedTextColor = Color(0xFF2E1065),
+        unfocusedTextColor = Color(0xFF2E1065),
+        focusedLabelColor = Color(0xFF7C3AED),
+        unfocusedLabelColor = Color(0xFF7C6F9B),
+        focusedLeadingIconColor = Color(0xFF7C3AED),
+        unfocusedLeadingIconColor = Color(0xFF7C6F9B),
+        focusedTrailingIconColor = Color(0xFF7C3AED),
+        unfocusedTrailingIconColor = Color(0xFF7C6F9B),
+        focusedBorderColor = Color(0xFF7C3AED),
+        unfocusedBorderColor = Color(0x80A78BFA),
+        focusedContainerColor = Color(0xE6FFFFFF),
+        unfocusedContainerColor = Color(0xB3FFFFFF)
     )
 
     RoboWorkzBackground(modifier = Modifier.fillMaxSize()) {
@@ -822,8 +836,8 @@ fun AuthScreen(
                         onClick = { open(AuthSheet.SignUpDetails) },
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         shape = RoundedCornerShape(26.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFA5B4FC)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFF8FAFC))
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF7C3AED)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF5B21B6))
                     ) {
                         Text("Sign Up", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
@@ -865,9 +879,9 @@ fun AuthScreen(
                         )
                         Surface(
                             shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
-                            color = Color(0xFF1A1230),
+                            color = Color(0xF5FFFFFF),
                             shadowElevation = 16.dp,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x40A5B4FC)),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x40A78BFA)),
                             modifier = Modifier.fillMaxWidth().heightIn(max = maxCardHeight)
                         ) {
                             Column(
@@ -885,11 +899,11 @@ fun AuthScreen(
                                     },
                                     style = MaterialTheme.typography.headlineMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFF8FAFC)
+                                    color = Color(0xFF2E1065)
                                 )
 
                                 errorMessage?.let {
-                                    Text(it, style = MaterialTheme.typography.bodySmall, color = Color(0xFFFCA5A5))
+                                    Text(it, style = MaterialTheme.typography.bodySmall, color = Color(0xFFDC2626))
                                 }
 
                                 if (card == AuthSheet.SignUpDetails) {
@@ -1008,7 +1022,7 @@ fun AuthScreen(
                                     Text(
                                         text = "Forgot Password?",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = Color(0xFFA5B4FC),
+                                        color = Color(0xFF7C3AED),
                                         fontWeight = FontWeight.SemiBold,
                                         modifier = Modifier
                                             .align(Alignment.End)
@@ -1019,7 +1033,7 @@ fun AuthScreen(
                                 Text(
                                     text = if (card == AuthSheet.SignIn) "New here? Sign Up" else "Already have an account? Sign In",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Color(0xFFA5B4FC),
+                                    color = Color(0xFF7C3AED),
                                     modifier = Modifier.clickable {
                                         open(if (card == AuthSheet.SignIn) AuthSheet.SignUpDetails else AuthSheet.SignIn)
                                     }
@@ -1059,14 +1073,14 @@ private fun AuthButton(
             .height(52.dp)
             .background(
                 brush = Brush.horizontalGradient(
-                    colors = listOf(Color(0xFF818CF8), Color(0xFF6366F1), Color(0xFF4F46E5))
+                    colors = listOf(Color(0xFF8B5CF6), Color(0xFF7C3AED), Color(0xFF6D28D9))
                 ),
                 shape = RoundedCornerShape(26.dp)
             ),
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Transparent,
             contentColor = Color.White,
-            disabledContainerColor = Color(0x33818CF8),
+            disabledContainerColor = Color(0x338B5CF6),
             disabledContentColor = Color.LightGray
         ),
         shape = RoundedCornerShape(26.dp)
@@ -1085,7 +1099,7 @@ fun PasswordRuleItem(
     isValid: Boolean
 ) {
     val animatedColor by animateColorAsState(
-        targetValue = if (isValid) Color(0xFF4ADE80) else Color(0xFF94A3B8),
+        targetValue = if (isValid) Color(0xFF16A34A) else Color(0xFF7C6F9B),
         label = "RuleColor"
     )
 
@@ -1097,7 +1111,7 @@ fun PasswordRuleItem(
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = Color(0xFF4ADE80),
+                tint = Color(0xFF16A34A),
                 modifier = Modifier.size(16.dp)
             )
         }
@@ -1106,7 +1120,7 @@ fun PasswordRuleItem(
                 modifier = Modifier
                     .size(6.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF94A3B8))
+                    .background(Color(0xFF7C6F9B))
             )
         }
         Text(
@@ -1156,14 +1170,14 @@ fun WelcomeScreen(
             Text(
                 text = buildAnnotatedString {
                     append("Welcome, ")
-                    withStyle(SpanStyle(color = Color(0xFFA5B4FC))) {
+                    withStyle(SpanStyle(color = Color(0xFF7C3AED))) {
                         append(userName)
                     }
                     append("!")
                 },
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFFF8FAFC),
+                color = Color(0xFF2E1065),
                 textAlign = TextAlign.Center
             )
 
@@ -1172,7 +1186,7 @@ fun WelcomeScreen(
             Text(
                 text = "Select Robot Type",
                 style = MaterialTheme.typography.titleMedium,
-                color = Color(0xFFF8FAFC),
+                color = Color(0xFF2E1065),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -1182,10 +1196,10 @@ fun WelcomeScreen(
                 val isSelected = robot.name == selected
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = if (isSelected) Color(0x336366F1) else Color(0x1FFFFFFF),
+                    color = if (isSelected) Color(0x33A78BFA) else Color(0xB3FFFFFF),
                     border = androidx.compose.foundation.BorderStroke(
                         if (isSelected) 2.dp else 1.dp,
-                        if (isSelected) Color(0xFFA5B4FC) else Color(0x40FFFFFF)
+                        if (isSelected) Color(0xFF7C3AED) else Color(0x40A78BFA)
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1211,20 +1225,20 @@ fun WelcomeScreen(
                                 text = robot.name,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFFF8FAFC)
+                                color = Color(0xFF2E1065)
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = robot.description,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFCBD5E1)
+                                color = Color(0xFF6B5B95)
                             )
                         }
                         if (isSelected) {
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
                                 contentDescription = "Selected",
-                                tint = Color(0xFFA5B4FC),
+                                tint = Color(0xFF7C3AED),
                                 modifier = Modifier.size(28.dp)
                             )
                         }
@@ -1237,7 +1251,7 @@ fun WelcomeScreen(
                     text = message,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFFFCD34D),
+                    color = Color(0xFFB45309),
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1250,10 +1264,10 @@ fun WelcomeScreen(
             Button(
                 onClick = onLogout,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0x33F87171),
-                    contentColor = Color(0xFFFCA5A5)
+                    containerColor = Color(0x1AEF4444),
+                    contentColor = Color(0xFFDC2626)
                 ),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF87171).copy(alpha = 0.4f)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.4f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),

@@ -1,28 +1,29 @@
 package com.example.pengrow.ui.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val DarkVeilColorScheme = darkColorScheme(
-    primary = VioletPrimary,
-    onPrimary = Color(0xFF120F17),
-    primaryContainer = Color(0xFF2E2748),
-    onPrimaryContainer = Color(0xFFE0E7FF),
-    secondary = VioletPrimaryVariant,
-    onSecondary = Color(0xFF120F17),
-    secondaryContainer = Color(0xFF29223F),
-    onSecondaryContainer = Color(0xFFC7D2FE),
-    background = DarkVeilBackground,
-    onBackground = TextOffWhite,
-    surface = DarkVeilSurface,
-    onSurface = TextOffWhite,
-    surfaceVariant = DarkVeilSurfaceVariant,
-    onSurfaceVariant = TextMuted,
-    outline = DarkVeilBorder,
-    error = ErrorRed,
-    onError = Color(0xFF120F17)
+// White and lavender theme
+private val LavenderColorScheme = lightColorScheme(
+    primary = Color(0xFF7C3AED),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFEDE4FF),
+    onPrimaryContainer = Color(0xFF2E1065),
+    secondary = Color(0xFF8B5CF6),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE9DDFB),
+    onSecondaryContainer = Color(0xFF3B1A8C),
+    background = Color(0xFFF6F0FF),
+    onBackground = Color(0xFF2E1065),
+    surface = Color(0xF2FFFFFF),
+    onSurface = Color(0xFF2E1065),
+    surfaceVariant = Color(0xFFEDE4FF),
+    onSurfaceVariant = Color(0xFF6B5B95),
+    outline = Color(0x80A78BFA),
+    error = Color(0xFFDC2626),
+    onError = Color.White
 )
 
 @Composable
@@ -30,7 +31,7 @@ fun PengrowTheme(
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = DarkVeilColorScheme,
+        colorScheme = LavenderColorScheme,
         typography = Typography,
         content = content
     )
