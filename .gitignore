@@ -12,4 +12,7 @@
 /captures
 .externalNativeBuild
 .cxx
+/web-preview/node_modules/
+/web-preview/dist/
+/web-preview/tsconfig.tsbuildinfo
 local.properties

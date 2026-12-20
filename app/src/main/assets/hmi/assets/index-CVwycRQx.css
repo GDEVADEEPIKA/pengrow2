@@ -26,3 +26,1273 @@ html body .pg-glass.pg-order-drawer.pg-order-drawer,html body .dashboard-shell .
 .pg-order-drawer button[style*="font-weight: 800"]{background:rgba(0,0,0,.34)!important;filter:brightness(1.55);text-shadow:none}
 
 .lav-field::placeholder{color:#6b5b95;opacity:1}
+
+/* Pengrow Pearl / Stardust glossy pill style — pre-template screens only */
+.pengrow-pearl-btn {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  border-radius: 100px !important;
+  box-shadow:
+    inset 0 4px 12px rgba(255, 255, 255, 0.36),
+    inset 0 -2px 5px rgba(46, 16, 101, 0.45),
+    inset 0 -5px 12px rgba(221, 214, 254, 0.42),
+    0 12px 24px rgba(124, 58, 237, 0.32),
+    0 5px 10px -3px rgba(46, 16, 101, 0.32) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease !important;
+}
+
+.pengrow-pearl-btn::before,
+.pengrow-pearl-btn::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  transition: all 0.3s ease;
+}
+
+.pengrow-pearl-btn::before {
+  left: -15%;
+  right: -15%;
+  bottom: 26%;
+  top: -115%;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.pengrow-pearl-btn::after {
+  left: 6%;
+  right: 6%;
+  top: 10%;
+  bottom: 44%;
+  border-radius: 999px 999px 0 0;
+  box-shadow: inset 0 8px 8px -8px rgba(255, 255, 255, 0.72);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.pengrow-pearl-btn:hover:not(:disabled) {
+  box-shadow:
+    inset 0 4px 10px rgba(255, 255, 255, 0.46),
+    inset 0 -2px 5px rgba(46, 16, 101, 0.48),
+    inset 0 -6px 14px rgba(237, 233, 254, 0.55),
+    0 16px 30px rgba(124, 58, 237, 0.40),
+    0 6px 14px -3px rgba(46, 16, 101, 0.36) !important;
+}
+
+.pengrow-pearl-btn:hover:not(:disabled)::before {
+  transform: translateY(-6%);
+}
+
+.pengrow-pearl-btn:hover:not(:disabled)::after {
+  opacity: 0.55;
+  transform: translateY(5%);
+}
+
+.pengrow-pearl-btn:active:not(:disabled) {
+  transform: translateY(3px) !important;
+}
+
+.pengrow-pearl-btn:disabled {
+  box-shadow: none !important;
+}
+
+.pengrow-pearl-btn--outlined {
+  background: rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 4px 10px rgba(255, 255, 255, 0.90),
+    inset 0 -2px 5px rgba(124, 58, 237, 0.18),
+    inset 0 -5px 10px rgba(255, 255, 255, 0.72),
+    0 10px 20px rgba(124, 58, 237, 0.14),
+    0 4px 8px -3px rgba(46, 16, 101, 0.18) !important;
+}
+
+.pengrow-pearl-btn--outlined::before {
+  background-color: rgba(167, 139, 250, 0.14);
+}
+
+.pengrow-pearl-btn--outlined:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.86) !important;
+  box-shadow:
+    inset 0 4px 10px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 5px rgba(124, 58, 237, 0.25),
+    inset 0 -5px 12px rgba(237, 233, 254, 0.82),
+    0 14px 24px rgba(124, 58, 237, 0.20),
+    0 5px 10px -3px rgba(46, 16, 101, 0.20) !important;
+}
+
+/* ==========================================================================
+   Locally Bundled Plus Jakarta Sans + Centralized Typography Tokens
+   Works 100% offline inside Android WebView & Chrome preview.
+   ========================================================================== */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../fonts/plus_jakarta_sans_regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../fonts/plus_jakarta_sans_medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../fonts/plus_jakarta_sans_semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../fonts/plus_jakarta_sans_bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../fonts/plus_jakarta_sans_extrabold.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --pg-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pg-ink-heading: #28134D;
+  --pg-ink-subheading: #503477;
+  --pg-ink-input: #201A2D;
+  --pg-ink-placeholder: #756982;
+  --pg-accent-violet: #7939D9;
+  --pg-ink-on-primary: #FFFFFF;
+  --pg-required-red: #EF4444;
+}
+
+.pg-details-glass,
+.pg-details-glass input,
+.pg-details-glass textarea,
+.pg-details-glass button,
+.pg-details-glass p,
+.pg-details-glass span,
+.pg-details-glass h1,
+.pg-details-glass h2,
+.pg-details-glass h3 {
+  font-family: var(--pg-font) !important;
+}
+
+/* ==========================================================================
+   Restaurant Details Page ONLY — Sculpted Liquid Glass (matches reference)
+   Scoped strictly to .pg-details-* classes. Background & other pages untouched.
+   ========================================================================== */
+.pg-details-scroll {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: safe center;
+  padding: 24px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.pg-details-glass {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  padding: 32px 30px 26px;
+  border-radius: 36px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background:
+    /* Clean uniform vertical edge sheen */
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.56) 0%,
+      rgba(255, 255, 255, 0.14) 6%,
+      rgba(255, 255, 255, 0.0) 16%,
+      rgba(255, 255, 255, 0.0) 84%,
+      rgba(255, 255, 255, 0.14) 94%,
+      rgba(255, 255, 255, 0.56) 100%
+    ),
+    /* Smooth plain clear-lavender frosted glass body */
+    linear-gradient(
+      165deg,
+      rgba(236, 226, 255, 0.34) 0%,
+      rgba(248, 244, 255, 0.20) 40%,
+      rgba(226, 210, 255, 0.26) 72%,
+      rgba(244, 238, 255, 0.36) 100%
+    );
+  backdrop-filter: blur(22px) saturate(165%) brightness(1.03);
+  -webkit-backdrop-filter: blur(22px) saturate(165%) brightness(1.03);
+  box-shadow:
+    /* Soft floating outer shadows */
+    0 28px 60px -14px rgba(76, 29, 149, 0.26),
+    0 12px 26px -8px rgba(17, 12, 34, 0.14),
+    /* Micro outer optical ring */
+    0 0 0 1px rgba(167, 139, 250, 0.25),
+    /* Thick beveled luminous glass rim */
+    inset 0 2.5px 4px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 7px rgba(255, 255, 255, 0.92),
+    inset 2.5px 0 6px rgba(255, 255, 255, 0.80),
+    inset -2.5px 0 6px rgba(255, 255, 255, 0.76),
+    /* Deep sculptural purple-tinted internal refraction */
+    inset 0 16px 32px -10px rgba(139, 92, 246, 0.30),
+    inset 0 -22px 40px -12px rgba(124, 58, 237, 0.26),
+    inset 18px 0 32px -14px rgba(255, 255, 255, 0.56),
+    inset -14px 0 28px -14px rgba(167, 139, 250, 0.36);
+  color: #2E1065;
+  overflow: hidden;
+  isolation: isolate;
+  box-sizing: border-box;
+}
+
+/* Clean subtle uniform glass sheen */
+.pg-details-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.04) 32%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Razor-sharp double inner optical glass edge highlight */
+.pg-details-glass::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 33px;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.52),
+    inset 0 -2px 8px rgba(139, 92, 246, 0.16);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pg-details-glass > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pg-details-title {
+  margin: 0;
+  font-size: 26px !important;
+  line-height: 1.22 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--pg-ink-heading) !important;
+}
+
+.pg-details-label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: var(--pg-ink-subheading) !important;
+  letter-spacing: 0 !important;
+}
+
+.pg-details-label span[style*="#ef4444"] {
+  color: var(--pg-required-red) !important;
+}
+
+/* Single-line pill inputs — translucent frosted milky-lavender glass */
+input.pg-details-field {
+  border-radius: 999px !important;
+  min-height: 46px !important;
+  padding: 0 20px !important;
+}
+
+/* Larger rounded glass textarea (About the Restaurant) */
+textarea.pg-details-field {
+  border-radius: 18px !important;
+  min-height: 108px !important;
+  padding: 14px 18px !important;
+}
+
+.pg-details-field {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.25px solid rgba(255, 255, 255, 0.86) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.30) 58%,
+    rgba(255, 255, 255, 0.44) 100%
+  ) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #000000 !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.45;
+  box-shadow:
+    0 4px 14px -4px rgba(76, 29, 149, 0.14),
+    0 1px 3px rgba(76, 29, 149, 0.08),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.94),
+    inset 0 -2px 5px rgba(139, 92, 246, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.84) !important;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  outline: none;
+}
+
+.pg-details-field::placeholder {
+  color: var(--pg-ink-placeholder) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  opacity: 1 !important;
+}
+
+.pg-details-field:hover:not(:focus) {
+  border-color: rgba(255, 255, 255, 0.96) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.64) 0%,
+    rgba(255, 255, 255, 0.38) 58%,
+    rgba(255, 255, 255, 0.54) 100%
+  ) !important;
+}
+
+.pg-details-field:focus {
+  border-color: rgba(124, 58, 237, 0.68) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.54) 58%,
+    rgba(255, 255, 255, 0.68) 100%
+  ) !important;
+  box-shadow:
+    0 0 0 3px rgba(124, 58, 237, 0.18),
+    0 6px 16px -4px rgba(76, 29, 149, 0.18),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 3px rgba(124, 58, 237, 0.12) !important;
+}
+
+/* Liquid-glass violet CONTINUE → pill button (matches reference) */
+.pg-details-continue {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  min-height: 44px !important;
+  padding: 0 26px !important;
+  border: 1px solid rgba(255, 255, 255, 0.56) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #9B72F8 0%, #7C3AED 56%, #6D28D9 100%) !important;
+  color: var(--pg-ink-on-primary) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  box-shadow:
+    0 12px 24px -6px rgba(76, 29, 149, 0.42),
+    0 4px 10px -2px rgba(0, 0, 0, 0.16),
+    inset 0 2px 3px rgba(255, 255, 255, 0.62),
+    inset 0 -3px 6px rgba(46, 16, 101, 0.34),
+    inset 0 -1px 1px rgba(237, 233, 254, 0.45) !important;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease !important;
+}
+
+.pg-details-continue::before {
+  content: "";
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 2px;
+  height: 44%;
+  border-radius: 999px 999px 40% 40%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.pg-details-continue::after {
+  content: "\2192";
+  position: relative;
+  z-index: 1;
+  font-size: 15px;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+.pg-details-continue:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    0 16px 28px -6px rgba(76, 29, 149, 0.48),
+    0 6px 12px -2px rgba(0, 0, 0, 0.18),
+    inset 0 2px 4px rgba(255, 255, 255, 0.72),
+    inset 0 -3px 6px rgba(46, 16, 101, 0.34),
+    inset 0 -1px 2px rgba(237, 233, 254, 0.55) !important;
+}
+
+.pg-details-continue:hover:not(:disabled)::after {
+  transform: translateX(3px);
+}
+
+.pg-details-continue:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985) !important;
+  box-shadow:
+    0 6px 14px -4px rgba(76, 29, 149, 0.38),
+    inset 0 1px 2px rgba(255, 255, 255, 0.40),
+    inset 0 -2px 5px rgba(46, 16, 101, 0.42) !important;
+}
+
+.pg-details-continue:disabled {
+  opacity: 0.46 !important;
+  box-shadow:
+    0 6px 14px -6px rgba(76, 29, 149, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+}
+
+/* Responsive adjustments — mobile, tablet, landscape */
+@media (max-width: 480px) {
+  .pg-details-scroll {
+    padding: 16px;
+  }
+
+  .pg-details-glass {
+    padding: 26px 20px 22px;
+    border-radius: 32px;
+  }
+
+  .pg-details-glass::after {
+    inset: 3px;
+    border-radius: 29px;
+  }
+
+  .pg-details-title {
+    font-size: 28px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .pg-details-scroll {
+    padding: 12px 20px;
+  }
+
+  .pg-details-glass {
+    padding: 22px 24px 20px;
+    border-radius: 30px;
+  }
+
+  .pg-details-glass::after {
+    inset: 3px;
+    border-radius: 27px;
+  }
+
+  .pg-details-title {
+    font-size: 25px;
+  }
+}
+
+/* Restaurant Media upload pill rows (reuses .pg-details-glass/.pg-details-title/.pg-details-continue) */
+.pg-media-card {
+  max-height: min(88dvh, 640px);
+  overflow-y: auto !important;
+  scrollbar-width: none;
+}
+
+.pg-media-card::-webkit-scrollbar {
+  display: none;
+}
+
+.pg-media-upload {
+  border: 1.25px solid rgba(255, 255, 255, 0.86) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.30) 58%,
+    rgba(255, 255, 255, 0.44) 100%
+  ) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #1E0B4B !important;
+  box-shadow:
+    0 4px 14px -4px rgba(76, 29, 149, 0.14),
+    0 1px 3px rgba(76, 29, 149, 0.08),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.94),
+    inset 0 -2px 5px rgba(139, 92, 246, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.84) !important;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.pg-media-upload:hover {
+  border-color: rgba(124, 58, 237, 0.56) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.42) 58%,
+    rgba(255, 255, 255, 0.58) 100%
+  ) !important;
+  box-shadow:
+    0 0 0 2px rgba(124, 58, 237, 0.12),
+    0 6px 16px -4px rgba(76, 29, 149, 0.18),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 3px rgba(124, 58, 237, 0.12) !important;
+}
+
+/* Review & Confirm + Successfully Submitted! (reuses .pg-details-glass / .pg-details-continue) */
+.pg-review-card {
+  max-width: 680px !important;
+  max-height: min(88dvh, 640px);
+  overflow-y: auto !important;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pg-review-card::-webkit-scrollbar {
+  display: none;
+}
+
+.pg-review-panel {
+  border-radius: 20px !important;
+  border: 1.25px solid rgba(255, 255, 255, 0.90) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.64) 0%,
+    rgba(255, 255, 255, 0.40) 58%,
+    rgba(255, 255, 255, 0.56) 100%
+  ) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 14px 30px -6px rgba(46, 16, 101, 0.24),
+    0 6px 14px -4px rgba(0, 0, 0, 0.14),
+    0 0 0 1px rgba(124, 58, 237, 0.08),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
+    inset 0 -2px 5px rgba(139, 92, 246, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.86) !important;
+}
+
+/* Heading (Review & Confirm): Main Heading 26px / 800 / #28134D */
+.pg-review-card .pg-details-title {
+  color: var(--pg-ink-heading) !important;
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+}
+
+/* Subheadings (Restaurant name, Tagline, Description, Restaurant highlight): sentence case & bold ONLY on Review & Confirm */
+.pg-review-panel p[style*="text-transform: uppercase"] {
+  color: var(--pg-ink-subheading) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: lowercase !important;
+}
+
+.pg-review-panel p[style*="text-transform: uppercase"]::first-letter {
+  text-transform: uppercase !important;
+}
+
+/* Inner values & media counts: regular black (not bold) */
+.pg-review-panel p:not([style*="text-transform: uppercase"]),
+.pg-review-panel span {
+  color: #000000 !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+}
+
+/* Media upload placeholders: 14px / 400 / #756982 */
+.pg-media-upload span {
+  color: var(--pg-ink-placeholder) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+}
+
+/* Media upload icons & active icons: Royal Violet #7939D9 */
+.pg-media-upload svg {
+  color: var(--pg-accent-violet) !important;
+  stroke: var(--pg-accent-violet) !important;
+}
+
+/* Navigation / secondary action text (SKIP, EDIT): 13px / 600 / #503477 */
+.pg-review-edit {
+  color: var(--pg-ink-subheading) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+}
+
+.pg-media-card button[type="button"]:not(.pg-details-continue) {
+  color: var(--pg-ink-subheading) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* Success heading: Main heading 26px / 800 / #28134D */
+.pg-success-card div[style*="font-size: 28px"] {
+  color: var(--pg-ink-heading) !important;
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+}
+
+.pg-review-edit {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  min-height: 44px !important;
+  padding: 0 24px !important;
+  border-radius: 999px !important;
+  border: 1.25px solid rgba(255, 255, 255, 0.90) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(246, 240, 255, 0.44) 56%,
+    rgba(255, 255, 255, 0.64) 100%
+  ) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #2E1065 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  cursor: pointer;
+  box-shadow:
+    0 8px 18px -6px rgba(76, 29, 149, 0.18),
+    0 2px 6px rgba(17, 12, 34, 0.08),
+    0 0 0 1px rgba(124, 58, 237, 0.24),
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -2px 5px rgba(139, 92, 246, 0.14) !important;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease !important;
+}
+
+.pg-review-edit:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(240, 230, 255, 0.56) 56%,
+    rgba(255, 255, 255, 0.74) 100%
+  ) !important;
+  box-shadow:
+    0 12px 22px -6px rgba(76, 29, 149, 0.24),
+    0 0 0 1px rgba(124, 58, 237, 0.40),
+    inset 0 2px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 5px rgba(139, 92, 246, 0.18) !important;
+}
+
+.pg-review-edit:active {
+  transform: translateY(2px) scale(0.985) !important;
+}
+
+.pg-success-card {
+  max-width: 480px !important;
+  padding: 40px 34px 32px !important;
+  text-align: center;
+}
+
+.pg-success-orb {
+  width: 76px !important;
+  height: 76px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(
+    circle at 35% 28%,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(167, 243, 208, 0.50) 42%,
+    rgba(16, 185, 129, 0.22) 100%
+  ) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.90) !important;
+  box-shadow:
+    0 10px 24px -6px rgba(16, 185, 129, 0.28),
+    0 0 0 1px rgba(16, 185, 129, 0.28),
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px rgba(16, 185, 129, 0.20) !important;
+}
+
+.pg-success-continue {
+  width: 100% !important;
+  min-height: 48px !important;
+  margin-top: 30px !important;
+}
+
+/* ==========================================================================
+   Restaurant Details ONLY — Bottom Sheet + Peeking CardPenguin Animation
+   Matches Sign In sheet style while keeping Liquid Glass aesthetics intact.
+   ========================================================================== */
+@keyframes pgSheetSlideUp {
+  from {
+    opacity: 0.72;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pg-details-sheet-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: env(safe-area-inset-top) 0 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.pg-details-sheet-stack {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  will-change: transform, opacity;
+  animation: pgSheetSlideUp 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pg-details-penguin-anchor {
+  position: relative;
+  z-index: 4;
+  margin-right: 26px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.pg-details-sheet-card {
+  width: 100% !important;
+  max-width: 540px !important;
+  max-height: calc(100dvh - 68px - env(safe-area-inset-top));
+  overflow-y: auto !important;
+  scrollbar-width: none;
+  border-radius: 36px 36px 0 0 !important;
+  border-bottom: none !important;
+  padding: 28px 26px calc(24px + env(safe-area-inset-bottom)) !important;
+  box-shadow:
+    0 -14px 48px -10px rgba(76, 29, 149, 0.24),
+    0 -4px 16px -4px rgba(17, 12, 34, 0.10),
+    inset 0 2.5px 4px rgba(255, 255, 255, 0.96),
+    inset 2.5px 0 6px rgba(255, 255, 255, 0.80),
+    inset -2.5px 0 6px rgba(255, 255, 255, 0.76),
+    inset 0 16px 32px -10px rgba(139, 92, 246, 0.26) !important;
+}
+
+.pg-details-sheet-card::-webkit-scrollbar {
+  display: none;
+}
+
+.pg-details-sheet-card::after {
+  border-radius: 33px 33px 0 0 !important;
+  border-bottom: none !important;
+}
+
+@media (max-width: 480px) {
+  .pg-details-sheet-stack,
+  .pg-details-sheet-card {
+    max-width: 100% !important;
+  }
+
+  .pg-details-penguin-anchor {
+    margin-right: 22px;
+  }
+
+  .pg-details-sheet-card {
+    border-radius: 34px 34px 0 0 !important;
+    padding: 26px 20px calc(22px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .pg-details-sheet-card::after {
+    border-radius: 31px 31px 0 0 !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .pg-details-sheet-card {
+    max-height: calc(100dvh - 56px);
+    padding: 20px 24px 18px !important;
+  }
+}
+
+/* Review & Confirm ONLY — happy bouncy tilt/sway penguin animation */
+@keyframes pgReviewPenguinJoy {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  18% {
+    transform: translateY(-5px) rotate(-6deg) scale(1.04);
+  }
+  36% {
+    transform: translateY(0) rotate(5deg) scale(1);
+  }
+  52% {
+    transform: translateY(-6px) rotate(6deg) scale(1.05);
+  }
+  68% {
+    transform: translateY(-1px) rotate(-3deg) scale(1.01);
+  }
+  84% {
+    transform: translateY(-3px) rotate(2deg) scale(1.02);
+  }
+}
+
+.pg-review-sheet .pg-details-penguin-anchor {
+  z-index: 0;
+  margin-bottom: -1px;
+  animation: none;
+}
+
+.pg-review-sheet .pg-details-sheet-card {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-review-sheet .pg-details-penguin-anchor {
+    animation: none;
+  }
+}
+
+/* Template Selection heading — extra bold dark purple with smooth continuous shimmer */
+@keyframes pgTemplateShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.pg-template-heading {
+  font-family: var(--pg-font) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+  background-image: none !important;
+  color: #1D0B42 !important;
+  -webkit-text-fill-color: #1D0B42 !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-template-heading {
+    animation: none !important;
+    background-image: none !important;
+    color: #1D0B42 !important;
+    -webkit-text-fill-color: #1D0B42 !important;
+  }
+}
+
+/* ==========================================================================
+   Template Selection Carousel ONLY — GSAP Horizontal Glass Card Enhancements
+   Preserves existing images, aspect ratios, background, heading & arrows.
+   Zero backdrop-filter over template images.
+   ========================================================================== */
+.pg-tpl-viewport {
+  overflow-x: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+
+.pg-tpl-card {
+  position: relative;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    0 16px 34px -10px rgba(0, 0, 0, 0.28),
+    0 6px 14px -4px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28) !important;
+  transition: box-shadow 260ms ease, border-color 260ms ease;
+}
+
+/* Restrained purple active card highlight (no neon glow) */
+.pg-tpl-card[data-active="true"] {
+  border-color: rgba(255, 255, 255, 0.92) !important;
+  box-shadow:
+    0 22px 44px -10px rgba(0, 0, 0, 0.34),
+    0 8px 18px -4px rgba(0, 0, 0, 0.18),
+    0 0 0 1.5px rgba(121, 57, 217, 0.42),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.36) !important;
+}
+
+/* Subtle white reflective edge highlight along top/left glass rim */
+.pg-tpl-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 6;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.0) 22%,
+    rgba(255, 255, 255, 0.0) 86%,
+    rgba(255, 255, 255, 0.10) 100%
+  );
+}
+
+/* Subtle moving diagonal glass reflection during swipe/scroll transitions */
+.pg-tpl-card::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -40%;
+  width: 58%;
+  pointer-events: none;
+  z-index: 7;
+  opacity: var(--pg-sheen-opacity, 0);
+  transform: translate3d(var(--pg-sheen, -120%), 0, 0) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.28) 48%,
+    rgba(255, 255, 255, 0.0) 100%
+  );
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-tpl-card::after {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Template Selection ONLY — Vertical Scrolling Stacked GSAP Glass Cards
+   Cards disappear smoothly (scale down + drift up + fade out) as you scroll.
+   Preserves existing background, faint checks, shimmering heading & images.
+   ========================================================================== */
+.pg-vtpl-page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 16px 0 12px;
+  box-sizing: border-box;
+}
+
+.pg-vtpl-header {
+  flex-shrink: 0;
+  padding: 0 24px 10px;
+}
+
+.pg-vtpl-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.pg-vtpl-scroller {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  overscroll-behavior-y: contain;
+  z-index: 1;
+}
+
+.pg-vtpl-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* Pure flow snap spacers — fixes Chromium/WebView upward sticky scroll bug 100% */
+.pg-vtpl-spacer {
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  flex-shrink: 0;
+}
+
+/* Single GPU-composited card stage floating over scroll track */
+.pg-vtpl-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 24px 20px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.pg-vtpl-card {
+  position: absolute;
+  width: min(82vw, 310px);
+  height: min(62dvh, 430px);
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  box-sizing: border-box;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  border: 1px solid rgba(255, 255, 255, 0.80);
+  box-shadow:
+    0 20px 42px -12px rgba(0, 0, 0, 0.28),
+    0 8px 18px -6px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+  transition: border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.pg-vtpl-open-btn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  aspect-ratio: 1 / 1 !important;
+  flex-shrink: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.pg-vtpl-card[data-active="true"] {
+  border-color: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 26px 52px -12px rgba(0, 0, 0, 0.34),
+    0 10px 22px -6px rgba(0, 0, 0, 0.18),
+    0 0 0 1.5px rgba(121, 57, 217, 0.42),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.36);
+}
+
+/* Delicate glass rim highlight — NO backdrop blur over template images */
+.pg-vtpl-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 6;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.0) 20%,
+    rgba(255, 255, 255, 0.0) 86%,
+    rgba(255, 255, 255, 0.10) 100%
+  );
+}
+
+/* Subtle diagonal glass reflection sheen during vertical scroll transitions */
+.pg-vtpl-card::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -40%;
+  width: 58%;
+  pointer-events: none;
+  z-index: 7;
+  opacity: var(--pg-sheen-opacity, 0);
+  transform: translate3d(var(--pg-sheen, -120%), 0, 0) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.28) 48%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  will-change: transform, opacity;
+}
+
+.pg-vtpl-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 24px max(8px, env(safe-area-inset-bottom));
+}
+
+.pg-vtpl-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pg-vtpl-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: rgba(80, 52, 119, 0.26);
+  transition: width 220ms ease, background-color 220ms ease;
+}
+
+.pg-vtpl-dot[data-active="true"] {
+  width: 22px;
+  background: #7939D9;
+}
+
+.pg-vtpl-arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.pg-vtpl-arrow-btn {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 180ms ease, transform 160ms ease;
+}
+
+.pg-vtpl-arrow-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+@media (min-width: 768px) {
+  .pg-vtpl-card {
+    width: 340px;
+    height: min(64dvh, 470px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .pg-vtpl-page {
+    padding: 10px 0 6px;
+  }
+
+  .pg-vtpl-card {
+    width: 240px;
+    height: min(70dvh, 300px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-vtpl-card::after {
+    display: none;
+  }
+}
+
+/* Cute shimmering template name badge right above the vertical card stack */
+.pg-vtpl-name-wrap {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  padding: 2px 24px 6px;
+}
+
+@keyframes pgNameFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pg-vtpl-name-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(243, 236, 255, 0.54) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 6px 16px -4px rgba(76, 29, 149, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  animation: pgNameFadeUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pg-vtpl-name-sparkle {
+  font-size: 13px;
+  line-height: 1;
+  color: #7939D9;
+}
+
+.pg-vtpl-name-text {
+  font-family: var(--pg-font) !important;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  background-image: linear-gradient(
+    110deg,
+    #28134D 0%,
+    #28134D 34%,
+    #7939D9 46%,
+    #C4B5FD 50%,
+    #7939D9 54%,
+    #28134D 66%,
+    #28134D 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: pgTemplateShimmer 3.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-vtpl-name-chip {
+    animation: none;
+  }
+  .pg-vtpl-name-text {
+    animation: none;
+    background-image: none;
+    color: #28134D;
+    -webkit-text-fill-color: #28134D;
+  }
+}

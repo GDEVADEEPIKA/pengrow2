@@ -119,6 +119,8 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.example.pengrow.ui.components.RoboWorkzBackground
+import com.example.pengrow.ui.components.StardustButton
+import com.example.pengrow.ui.components.StardustButtonVariant
 import com.example.pengrow.ui.theme.PengrowTheme
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
@@ -563,15 +565,17 @@ fun AuthScreen(
     }
 
     val inputColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = Color(0xFF1E0B4B),
-        unfocusedTextColor = Color(0xFF1E0B4B),
-        focusedLabelColor = Color(0xFF7C3AED),
-        unfocusedLabelColor = Color(0xFF5B4B8A),
-        focusedLeadingIconColor = Color(0xFF7C3AED),
-        unfocusedLeadingIconColor = Color(0xFF5B4B8A),
-        focusedTrailingIconColor = Color(0xFF7C3AED),
-        unfocusedTrailingIconColor = Color(0xFF5B4B8A),
-        focusedBorderColor = Color(0xFF7C3AED),
+        focusedTextColor = com.example.pengrow.ui.theme.PurpleCharcoal,
+        unfocusedTextColor = com.example.pengrow.ui.theme.PurpleCharcoal,
+        focusedLabelColor = com.example.pengrow.ui.theme.RoyalViolet,
+        unfocusedLabelColor = com.example.pengrow.ui.theme.MutedPlum,
+        focusedLeadingIconColor = com.example.pengrow.ui.theme.RoyalViolet,
+        unfocusedLeadingIconColor = com.example.pengrow.ui.theme.MutedPlum,
+        focusedTrailingIconColor = com.example.pengrow.ui.theme.RoyalViolet,
+        unfocusedTrailingIconColor = com.example.pengrow.ui.theme.MutedPlum,
+        focusedPlaceholderColor = com.example.pengrow.ui.theme.MutedLavenderGrey,
+        unfocusedPlaceholderColor = com.example.pengrow.ui.theme.MutedLavenderGrey,
+        focusedBorderColor = com.example.pengrow.ui.theme.RoyalViolet,
         unfocusedBorderColor = Color(0xB3A78BFA),
         focusedContainerColor = Color(0xE6FFFFFF),
         unfocusedContainerColor = Color(0xB3FFFFFF)
@@ -605,12 +609,10 @@ fun AuthScreen(
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         AuthButton(text = "Sign In", onClick = { open(AuthSheet.SignIn) })
-                        OutlinedButton(
+                        StardustButton(
                             onClick = { open(AuthSheet.SignUpDetails) },
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                            shape = RoundedCornerShape(26.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFF7C3AED)),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF5B21B6))
+                            variant = StardustButtonVariant.Outlined,
+                            height = 52.dp
                         ) {
                             Text("Sign Up", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }
@@ -669,8 +671,8 @@ fun AuthScreen(
                                         else -> "Set Password"
                                     },
                                     style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF2E1065),
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = com.example.pengrow.ui.theme.DeepRoyalPurple,
                                     modifier = Modifier.padding(bottom = 2.dp)
                                 )
 
@@ -861,30 +863,16 @@ private fun AuthButton(
     onClick: () -> Unit,
     loading: Boolean = false
 ) {
-    Button(
-        enabled = !loading,
+    StardustButton(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(52.dp)
-            .background(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(Color(0xFF8B5CF6), Color(0xFF7C3AED), Color(0xFF6F45C8))
-                ),
-                shape = RoundedCornerShape(26.dp)
-            ),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
-            contentColor = Color.White,
-            disabledContainerColor = Color(0x338B5CF6),
-            disabledContentColor = Color.LightGray
-        ),
-        shape = RoundedCornerShape(26.dp)
+        variant = StardustButtonVariant.Primary,
+        enabled = !loading,
+        height = 52.dp
     ) {
         if (loading) {
             CircularProgressIndicator(modifier = Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
         } else {
-            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -966,14 +954,14 @@ fun WelcomeScreen(
             Text(
                 text = buildAnnotatedString {
                     append("Welcome, ")
-                    withStyle(SpanStyle(color = Color(0xFF7C3AED))) {
+                    withStyle(SpanStyle(color = com.example.pengrow.ui.theme.RoyalViolet)) {
                         append(userName)
                     }
                     append("!")
                 },
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF2E1065),
+                fontWeight = FontWeight.ExtraBold,
+                color = com.example.pengrow.ui.theme.DeepRoyalPurple,
                 textAlign = TextAlign.Center
             )
 
@@ -981,8 +969,8 @@ fun WelcomeScreen(
 
             Text(
                 text = "Select Mode",
-                style = MaterialTheme.typography.titleMedium,
-                color = Color(0xFF2E1065),
+                style = MaterialTheme.typography.titleSmall,
+                color = com.example.pengrow.ui.theme.MutedPlum,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -995,16 +983,41 @@ fun WelcomeScreen(
             ) {
                 robotTypes.forEach { robot ->
                     val isSelected = robot.name == selected
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = if (isSelected) Color(0x33A78BFA) else Color(0xB3FFFFFF),
-                        border = androidx.compose.foundation.BorderStroke(
-                            if (isSelected) 2.dp else 1.dp,
-                            if (isSelected) Color(0xFF7C3AED) else Color(0x40A78BFA)
-                        ),
+                    val cardShape = RoundedCornerShape(20.dp)
+                    val cardBgBrush = if (isSelected) {
+                        Brush.linearGradient(
+                            colors = listOf(
+                                Color(0x8FFFFFFF),
+                                Color(0x5CE9D5FF),
+                                Color(0xA8FFFFFF)
+                            )
+                        )
+                    } else {
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color(0x9EFFFFFF),
+                                Color(0x57F6F0FF),
+                                Color(0x8FFFFFFF)
+                            )
+                        )
+                    }
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(64.dp)
+                            .shadow(
+                                elevation = if (isSelected) 12.dp else 8.dp,
+                                shape = cardShape,
+                                ambientColor = if (isSelected) Color(0x527C3AED) else Color(0x284C1D95),
+                                spotColor = if (isSelected) Color(0x667C3AED) else Color(0x334C1D95)
+                            )
+                            .clip(cardShape)
+                            .background(brush = cardBgBrush, shape = cardShape)
+                            .border(
+                                width = if (isSelected) 1.75.dp else 1.25.dp,
+                                color = if (isSelected) Color(0xFF7C3AED) else Color(0xE0FFFFFF),
+                                shape = cardShape
+                            )
                             .clickable {
                                 selected = robot.name
                                 if (robot.name == "Restaurant Mode") {
@@ -1015,6 +1028,30 @@ fun WelcomeScreen(
                                 }
                             }
                     ) {
+                        // Sculpted Liquid Glass upper highlight & beveled rim
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val w = size.width
+                            val h = size.height
+                            drawRoundRect(
+                                brush = Brush.verticalGradient(
+                                    0f to Color.White.copy(alpha = 0.68f),
+                                    0.72f to Color.White.copy(alpha = 0.14f),
+                                    1f to Color.Transparent,
+                                    startY = 2.dp.toPx(),
+                                    endY = h * 0.48f
+                                ),
+                                topLeft = Offset(w * 0.03f, 2.dp.toPx()),
+                                size = Size(w * 0.94f, h * 0.45f),
+                                cornerRadius = CornerRadius(18.dp.toPx(), 18.dp.toPx())
+                            )
+                            drawRoundRect(
+                                color = Color.White.copy(alpha = 0.55f),
+                                topLeft = Offset(1.5.dp.toPx(), 1.5.dp.toPx()),
+                                size = Size(w - 3.dp.toPx(), h - 3.dp.toPx()),
+                                cornerRadius = CornerRadius(18.5.dp.toPx(), 18.5.dp.toPx()),
+                                style = Stroke(width = 1.dp.toPx())
+                            )
+                        }
                         Row(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -1028,18 +1065,40 @@ fun WelcomeScreen(
                                 color = Color(0xFF2E1065),
                                 modifier = Modifier.weight(1f)
                             )
-                            // Fixed 28dp slot so the text never shifts when the check appears.
+                            // Fixed 30dp slot so the text never shifts when the orb appears.
                             Box(
-                                modifier = Modifier.size(28.dp),
+                                modifier = Modifier.size(30.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Default.CheckCircle,
-                                        contentDescription = "Selected",
-                                        tint = Color(0xFF7C3AED),
-                                        modifier = Modifier.size(28.dp)
-                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(28.dp)
+                                            .shadow(
+                                                elevation = 6.dp,
+                                                shape = CircleShape,
+                                                spotColor = Color(0x807C3AED)
+                                            )
+                                            .clip(CircleShape)
+                                            .background(
+                                                brush = Brush.radialGradient(
+                                                    colors = listOf(
+                                                        Color(0xFFA78BFA),
+                                                        Color(0xFF7C3AED),
+                                                        Color(0xFF5B21B6)
+                                                    )
+                                                )
+                                            )
+                                            .border(2.dp, Color(0xEBFFFFFF), CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = "Selected",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1064,17 +1123,10 @@ fun WelcomeScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Button(
+            StardustButton(
                 onClick = onLogout,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0x1AEF4444),
-                    contentColor = Color(0xFFDC2626)
-                ),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.4f)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(16.dp)
+                variant = StardustButtonVariant.Danger,
+                height = 50.dp
             ) {
                 Text(
                     text = "Sign Out",

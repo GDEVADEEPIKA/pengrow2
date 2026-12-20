@@ -6,70 +6,82 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import kotlin.math.sin
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.unit.dp
 
-private val BaseColor = Color(0xFFF6F0FF)      // near-white lavender
-private val DeepLavender = Color(0xFFB07FE0)   // top-left glow
-private val SoftLavender = Color(0xFFC9A9F2)   // right-hand glow
+private val BaseWhite = Color.White
+private val VioletEdge = Color(0xFF7C3AED)
+private val GridLineColor = Color(0x092E1065) // ~3.5% barely-visible hairline
+private val GridCellSize = 64.dp
 
 /**
- * Soft white and lavender background: a deeper purple glow in the top-left,
- * a lighter one on the right, fading to white at the bottom-left.
- * The glows drift very slowly so the screen feels alive without distracting.
- * Same signature as before, so it is a drop-in replacement.
+ * Radial gradient background with subtle, large 64dp checks grid overlay matching:
+ * `linear-gradient(...) 0 0 / 64px 64px, radial-gradient(125% 125% at 50% 90%, #fff 40%, #7c3aed 100%)`
+ * Used across pre-template screens (Auth, Welcome/Mode selection).
+ * After template selection, each template renders its own background image.
  */
 @Composable
 fun RoboWorkzBackground(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
-    val time by produceState(0f) {
-        val start = androidx.compose.runtime.withFrameNanos { it }
-        while (true) value = (androidx.compose.runtime.withFrameNanos { it } - start) / 1_000_000_000f
-    }
-
-    Box(modifier = modifier.fillMaxSize().background(BaseColor).clipToBounds()) {
+    Box(modifier = modifier.fillMaxSize().background(BaseWhite).clipToBounds()) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
-            val dx = sin(time * 0.25f) * w * 0.04f
-            val dy = sin(time * 0.20f + 1.3f) * h * 0.02f
+            if (w <= 0f || h <= 0f) return@Canvas
 
-            // deeper lavender, top-left
-            drawRect(
-                Brush.radialGradient(
-                    listOf(DeepLavender.copy(alpha = 0.85f), Color.Transparent),
-                    center = Offset(w * 0.10f + dx, h * 0.02f + dy), radius = w * 1.15f
+            val cx = w * 0.50f
+            val cy = h * 0.90f
+            val rx = w * 1.25f
+            val ry = h * 1.25f
+
+            withTransform({
+                translate(left = cx, top = cy)
+                scale(scaleX = rx, scaleY = ry, pivot = Offset.Zero)
+            }) {
+                drawRect(
+                    brush = Brush.radialGradient(
+                        0.00f to BaseWhite,
+                        0.40f to BaseWhite,
+                        1.00f to VioletEdge,
+                        center = Offset.Zero,
+                        radius = 1f
+                    ),
+                    topLeft = Offset(-2f, -2f),
+                    size = Size(4f, 4f)
                 )
-            )
-            // medium lavender, right of centre
-            drawRect(
-                Brush.radialGradient(
-                    listOf(SoftLavender.copy(alpha = 0.80f), Color.Transparent),
-                    center = Offset(w * 0.88f - dx, h * 0.50f - dy), radius = w * 0.85f
+            }
+
+            // Subtle large 64dp checks / grid overlay
+            val step = GridCellSize.toPx()
+            val strokeWidth = 1.dp.toPx().coerceAtLeast(1f)
+            var x = 0f
+            while (x <= w) {
+                drawLine(
+                    color = GridLineColor,
+                    start = Offset(x, 0f),
+                    end = Offset(x, h),
+                    strokeWidth = strokeWidth
                 )
-            )
-            // white wash, bottom-left
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = 0.95f), Color.Transparent),
-                    center = Offset(w * 0.0f + dx, h * 1.0f), radius = w * 1.0f
+                x += step
+            }
+            var y = 0f
+            while (y <= h) {
+                drawLine(
+                    color = GridLineColor,
+                    start = Offset(0f, y),
+                    end = Offset(w, y),
+                    strokeWidth = strokeWidth
                 )
-            )
-            // white fade on the far right edge
-            drawRect(
-                Brush.horizontalGradient(
-                    0.75f to Color.Transparent,
-                    1f to Color.White.copy(alpha = 0.55f)
-                )
-            )
+                y += step
+            }
         }
         content()
     }

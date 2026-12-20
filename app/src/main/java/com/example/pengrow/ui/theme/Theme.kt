@@ -5,25 +5,25 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// White and lavender theme
+// White and lavender Liquid Glass theme using centralized tokens
 private val LavenderColorScheme = lightColorScheme(
-    primary = Color(0xFF7C3AED),
-    onPrimary = Color.White,
+    primary = RoyalViolet,
+    onPrimary = PureWhite,
     primaryContainer = Color(0xFFEDE4FF),
-    onPrimaryContainer = Color(0xFF2E1065),
+    onPrimaryContainer = DeepRoyalPurple,
     secondary = Color(0xFF8B5CF6),
-    onSecondary = Color.White,
+    onSecondary = PureWhite,
     secondaryContainer = Color(0xFFE9DDFB),
-    onSecondaryContainer = Color(0xFF3B1A8C),
+    onSecondaryContainer = DeepRoyalPurple,
     background = Color(0xFFF6F0FF),
-    onBackground = Color(0xFF2E1065),
+    onBackground = DeepRoyalPurple,
     surface = Color(0xF2FFFFFF),
-    onSurface = Color(0xFF2E1065),
+    onSurface = PurpleCharcoal,
     surfaceVariant = Color(0xFFEDE4FF),
-    onSurfaceVariant = Color(0xFF6B5B95),
+    onSurfaceVariant = MutedPlum,
     outline = Color(0x80A78BFA),
-    error = Color(0xFFDC2626),
-    onError = Color.White
+    error = RequiredRed,
+    onError = PureWhite
 )
 
 @Composable
