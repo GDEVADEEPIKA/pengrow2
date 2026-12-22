@@ -27,7 +27,12 @@ function getSetupNavigation(doc: Document): SetupNavigation {
     step = 'review';
   } else if (bodyText.includes('successfully submitted!')) {
     step = 'submitted';
-  } else if (bodyText.includes('choose your customizable template')) {
+  } else if (
+    bodyText.includes('choose your customizable template') ||
+    headings.some((text) => text.includes('choose category')) ||
+    bodyText.includes('menu builder') ||
+    doc.querySelector('.mic-panel') !== null
+  ) {
     step = 'templates';
   }
 
