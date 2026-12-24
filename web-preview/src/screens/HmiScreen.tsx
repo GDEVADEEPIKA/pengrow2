@@ -1,9 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useBackHandler } from '../mocks/androidApis';
+
+export type HmiRoute =
+  | 'details'
+  | 'media'
+  | 'review'
+  | 'submitted'
+  | 'templates'
+  | 'template1'
+  | 'template2'
+  | 'template3'
+  | 'template4'
+  | 'template5'
+  | 'template6'
+  | 'dashboard';
 
 interface HmiScreenProps {
   onExit: () => void;
+  initialRoute?: HmiRoute;
+  onRouteChange?: (route: HmiRoute) => void;
 }
 
 type SetupStep = 'details' | 'media' | 'review' | 'submitted' | 'templates';
@@ -69,26 +85,41 @@ function getSetupNavigation(doc: Document): SetupNavigation {
  * Loads the existing Roboworkz HMI app directly from app/src/main/assets/hmi
  * via the Vite dev server middleware at /hmi/index.html.
  * Supports Back navigation inside the HMI iframe first, then returns to WelcomeScreen.
- * Hides the floating `< Modes` pill while the user is choosing a template.
+ * Syncs HMI sub-routes (#hmi/details, #hmi/template1, #hmi/dashboard, etc.) with the parent URL.
  */
-export const HmiScreen: React.FC<HmiScreenProps> = ({ onExit }) => {
+export const HmiScreen: React.FC<HmiScreenProps> = ({
+  onExit,
+  initialRoute = 'details',
+  onRouteChange,
+}) => {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const [showModesButton, setShowModesButton] = useState(true);
+  const initialSrcRef = useRef<string>(`/hmi/index.html#${initialRoute}`);
   const [setupNavigation, setSetupNavigation] = useState<SetupNavigation>({
     step: null,
     canAdvance: false,
   });
 
+  // Sync route changes emitted from inside the HMI iframe
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
-      if (event.data?.type === 'pengrow:modes-visible') {
-        setShowModesButton(Boolean(event.data.visible));
+      if (event.data?.type === 'pengrow:route' && typeof event.data.route === 'string') {
+        onRouteChange?.(event.data.route as HmiRoute);
       }
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, []);
+  }, [onRouteChange]);
+
+  // Forward parent hash-route changes into the loaded HMI iframe
+  useEffect(() => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    const targetHash = `#${initialRoute}`;
+    if (win.location.hash !== targetHash) {
+      win.location.hash = targetHash;
+    }
+  }, [initialRoute]);
 
   useEffect(() => {
     const frame = iframeRef.current;
@@ -170,7 +201,7 @@ export const HmiScreen: React.FC<HmiScreenProps> = ({ onExit }) => {
     <div className="hmi-screen">
       <iframe
         ref={iframeRef}
-        src="/hmi/index.html"
+        src={initialSrcRef.current}
         title="Roboworkz HMI Dashboard"
         className="hmi-iframe"
         allow="autoplay; fullscreen"
@@ -201,17 +232,6 @@ export const HmiScreen: React.FC<HmiScreenProps> = ({ onExit }) => {
             <ArrowRight size={16} />
           </button>
         </div>
-      )}
-      {showModesButton && !setupNavigation.step && (
-        <button
-          type="button"
-          className="hmi-back-fab"
-          onClick={handleBack}
-          title="Back to mode selection (Esc)"
-        >
-          <ChevronLeft size={16} />
-          <span>Modes</span>
-        </button>
       )}
     </div>
   );
