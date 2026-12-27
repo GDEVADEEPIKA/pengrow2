@@ -138,6 +138,44 @@ class MockFirebaseAuth {
     }
   }
 
+  async signInWithProvider(
+    provider: 'google' | 'apple' | 'microsoft' | 'guest'
+  ): Promise<{ user: MockFirebaseUser }> {
+    await simulateNetworkDelay(320);
+    const profiles: Record<
+      'google' | 'apple' | 'microsoft' | 'guest',
+      MockFirebaseUser
+    > = {
+      google: {
+        uid: 'mock-google-001',
+        email: 'operator.google@pengrow.com',
+        displayName: 'Google User',
+      },
+      apple: {
+        uid: 'mock-apple-001',
+        email: 'operator.apple@pengrow.com',
+        displayName: 'Apple User',
+      },
+      microsoft: {
+        uid: 'mock-microsoft-001',
+        email: 'operator.ms@pengrow.com',
+        displayName: 'Microsoft User',
+      },
+      guest: {
+        uid: DEFAULT_DEMO_USER.uid,
+        email: DEFAULT_DEMO_USER.email,
+        displayName: DEFAULT_DEMO_USER.displayName,
+      },
+    };
+    const publicUser = profiles[provider];
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(publicUser));
+    } catch {
+      // Ignore storage errors
+    }
+    return { user: publicUser };
+  }
+
   signOut(): void {
     try {
       localStorage.removeItem(SESSION_KEY);

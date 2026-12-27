@@ -130,8 +130,93 @@ function serveHmiHtml(res: ServerResponse): void {
       });
     })();
   </script>`;
+  const webPreviewOverrides = `<style id="pengrow-web-preview-overrides">
+    /* Web-preview only: center & fit Restaurant Details, Media & Review sheets on one screen */
+    @media (min-width: 768px) and (min-height: 541px) {
+      .pg-details-sheet-viewport {
+        justify-content: center !important;
+        align-items: center !important;
+        padding: 16px 24px !important;
+      }
+      .pg-details-sheet-stack {
+        max-width: 520px !important;
+        animation: pgWebCenterIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+      }
+      .pg-details-penguin-anchor {
+        margin-right: 26px !important;
+        margin-bottom: -1px !important;
+      }
+      .pg-details-penguin-anchor img,
+      .pg-details-penguin-anchor svg {
+        max-height: 48px !important;
+        width: auto !important;
+      }
+      .pg-details-sheet-card {
+        max-width: 520px !important;
+        max-height: calc(100dvh - 84px) !important;
+        padding: 20px 26px 18px !important;
+        border-radius: 28px !important;
+        border-bottom: 1.25px solid rgba(255, 255, 255, 0.88) !important;
+      }
+      .pg-details-sheet-card::after {
+        border-radius: 25px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.45) !important;
+      }
+      .pg-details-title {
+        font-size: 22px !important;
+        line-height: 1.2 !important;
+      }
+      .pg-details-sheet-card > div[style*="margin-bottom"] {
+        margin-bottom: 12px !important;
+      }
+      .pg-details-sheet-card form,
+      .pg-details-sheet-card > div[style*="display: grid"] {
+        gap: 10px !important;
+      }
+      .pg-details-label {
+        gap: 5px !important;
+        font-size: 12.5px !important;
+      }
+      .pg-details-field {
+        min-height: 40px !important;
+        padding: 9px 16px !important;
+        font-size: 14px !important;
+      }
+      textarea.pg-details-field {
+        min-height: 68px !important;
+        height: 68px !important;
+        max-height: 92px !important;
+      }
+      .pg-details-sheet-card div[style*="margin-top"] {
+        margin-top: 14px !important;
+      }
+      .pg-details-continue {
+        min-height: 40px !important;
+        padding: 0 24px !important;
+      }
+      .pg-media-card {
+        max-height: calc(100dvh - 84px) !important;
+      }
+      .pg-media-upload {
+        padding: 12px 14px !important;
+      }
+      @keyframes pgWebCenterIn {
+        from {
+          opacity: 0;
+          transform: translateY(18px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+    }
+  </style>`;
   if (!html.includes('<base ')) {
     html = html.replace('<head>', `<head>\n    ${baseTag}\n    ${mockBridge}`);
+  }
+  if (!html.includes('id="pengrow-web-preview-overrides"')) {
+    html = html.replace('</head>', `    ${webPreviewOverrides}\n  </head>`);
   }
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
