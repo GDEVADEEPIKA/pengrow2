@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/hmi", "destination": "/hmi/index.html" },
+    { "source": "/hmi/", "destination": "/hmi/index.html" },
+    { "source": "/dashboard", "destination": "/hmi/index.html" },
+    { "source": "/((?!hmi/|android-res/|assets/|manifest\\.webmanifest).*)", "destination": "/index.html" }
+  ]
+}

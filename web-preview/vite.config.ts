@@ -1956,7 +1956,20 @@ function pengrowAndroidAssetsPlugin(): Plugin {
     closeBundle() {
       const outDir = path.resolve(__dirname, 'dist');
       if (!fs.existsSync(outDir)) return;
-      copyDirRecursive(HMI_DIR, path.join(outDir, 'hmi'));
+      const distHmiDir = path.join(outDir, 'hmi');
+      copyDirRecursive(HMI_DIR, distHmiDir);
+      // Apply the same <base href="/hmi/">, bridge & web overrides to the built dist/hmi/index.html
+      const distHmiIndex = path.join(distHmiDir, 'index.html');
+      if (fs.existsSync(distHmiIndex)) {
+        const mockRes = {
+          statusCode: 200,
+          setHeader() {},
+          end(content: string) {
+            fs.writeFileSync(distHmiIndex, content, 'utf-8');
+          },
+        } as unknown as ServerResponse;
+        serveHmiHtml(mockRes);
+      }
       for (const [urlPath, srcFile] of Object.entries(ANDROID_RES_FILES)) {
         if (!fs.existsSync(srcFile)) continue;
         const destFile = path.join(outDir, urlPath.slice(1));
