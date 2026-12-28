@@ -93,7 +93,7 @@ export const HmiScreen: React.FC<HmiScreenProps> = ({
   onRouteChange,
 }) => {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const initialSrcRef = useRef<string>(`/hmi/index.html#${initialRoute}`);
+  const initialSrcRef = useRef<string>(`${import.meta.env.BASE_URL}hmi/index.html#${initialRoute}`);
   const [setupNavigation, setSetupNavigation] = useState<SetupNavigation>({
     step: null,
     canAdvance: false,

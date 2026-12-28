@@ -10,7 +10,7 @@ interface PenguinLogoProps {
  */
 export const PenguinLogo: React.FC<PenguinLogoProps> = ({ className = '' }) => (
   <img
-    src="/android-res/drawable/penguin_logo.png"
+    src={`${import.meta.env.BASE_URL}android-res/drawable/penguin_logo.png`}
     alt="Penguin mascot"
     className={`penguin-logo ${className}`}
   />

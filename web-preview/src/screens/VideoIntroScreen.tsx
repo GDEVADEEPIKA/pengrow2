@@ -74,7 +74,7 @@ export const VideoIntroScreen: React.FC<VideoIntroScreenProps> = ({ onVideoFinis
       <video
         ref={videoRef}
         className="intro-video"
-        src="/android-res/raw/pengronix.mp4"
+        src={`${import.meta.env.BASE_URL}android-res/raw/pengronix.mp4`}
         muted
         playsInline
         autoPlay

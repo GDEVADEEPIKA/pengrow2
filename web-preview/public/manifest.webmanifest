@@ -2,13 +2,13 @@
   "name": "Pengrow Web",
   "short_name": "Pengrow",
   "description": "Pengrow restaurant management & robot HMI web app",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#F6F0FF",
   "theme_color": "#7C3AED",
   "icons": [
     {
-      "src": "/android-res/drawable/penguin_logo.png",
+      "src": "./android-res/drawable/penguin_logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

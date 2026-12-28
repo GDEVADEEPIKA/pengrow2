@@ -36,8 +36,8 @@ export const CardPenguin: React.FC<CardPenguinProps> = ({
 
     const restImg = new Image();
     const thinkImg = new Image();
-    restImg.src = '/android-res/drawable-nodpi/penguin_rest.png';
-    thinkImg.src = '/android-res/drawable-nodpi/penguin_think.png';
+    restImg.src = `${import.meta.env.BASE_URL}android-res/drawable-nodpi/penguin_rest.png`;
+    thinkImg.src = `${import.meta.env.BASE_URL}android-res/drawable-nodpi/penguin_think.png`;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.ceil(width * dpr);

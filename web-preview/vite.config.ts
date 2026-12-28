@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const HMI_DIR = path.join(PROJECT_ROOT, 'app', 'src', 'main', 'assets', 'hmi');
+const APP_BASE = (process.env.VITE_BASE || '/').replace(/\/?$/, '/');
 
 const ANDROID_RES_FILES: Record<string, string> = {
   '/android-res/raw/pengronix.mp4': path.join(
@@ -118,7 +119,7 @@ function serveHmiHtml(res: ServerResponse): void {
   let html = fs.readFileSync(indexPath, 'utf-8');
   // Ensure relative URLs inside the HMI resolve cleanly even if history.pushState
   // switches the iframe pathname to /dashboard during interactive navigation.
-  const baseTag = '<base href="/hmi/" />';
+  const baseTag = `<base href="${APP_BASE}hmi/" />`;
   const mockBridge = `<script>
     (function () {
       window.__PENGROW_WEB_PREVIEW__ = true;
@@ -1976,11 +1977,26 @@ function pengrowAndroidAssetsPlugin(): Plugin {
         fs.mkdirSync(path.dirname(destFile), { recursive: true });
         fs.copyFileSync(srcFile, destFile);
       }
+      // Rewrite root-absolute /hmi/fonts/ URLs in built CSS when deployed under a subpath (e.g. GitHub Pages)
+      if (APP_BASE !== '/') {
+        const assetsDir = path.join(outDir, 'assets');
+        if (fs.existsSync(assetsDir)) {
+          for (const file of fs.readdirSync(assetsDir)) {
+            if (!file.endsWith('.css')) continue;
+            const p = path.join(assetsDir, file);
+            const raw = fs.readFileSync(p, 'utf-8');
+            if (raw.includes('/hmi/fonts/')) {
+              fs.writeFileSync(p, raw.replaceAll('/hmi/fonts/', `${APP_BASE}hmi/fonts/`), 'utf-8');
+            }
+          }
+        }
+      }
     },
   };
 }
 
 export default defineConfig({
+  base: APP_BASE,
   plugins: [react(), pengrowAndroidAssetsPlugin()],
   resolve: {
     alias: {
