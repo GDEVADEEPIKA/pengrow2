@@ -1,0 +1,1205 @@
+/* =========================================================================
+   PENGROW — Food Item Customisation Page (Pinterest-Inspired Design)
+   Curved arch hero header, floating ceramic dish plate, segmented pill tabs,
+   clean whitespace (no harsh 1px dividers), pinned qty stepper + Confirm CTA.
+   Supports all 6 templates (template1..template6) + mobile, tablet, desktop.
+   ========================================================================= */
+
+.pg-fc-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 0;
+  background: rgba(10, 10, 12, 0.34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  box-sizing: border-box;
+  animation: pgFcFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------- Template Palettes (Matched to Each Template Identity) ---------- */
+.pg-fc-sheet {
+  --fc-hero-bg: #8f3d24;
+  --fc-hero-bg-deep: #6e2b17;
+  --fc-accent: #a63d20;
+  --fc-accent-strong: #8c2f16;
+  --fc-accent-soft: rgba(166, 61, 32, 0.11);
+  --fc-accent-ring: rgba(166, 61, 32, 0.28);
+  --fc-accent-text: #ffffff;
+  --fc-bg: #faf7f2;
+  --fc-surface: #ffffff;
+  --fc-surface-alt: #f3ede4;
+  --fc-text: #1c1917;
+  --fc-muted: #6e635a;
+  --fc-shadow: 0 10px 28px rgba(34, 24, 18, 0.08), 0 2px 6px rgba(34, 24, 18, 0.04);
+  --fc-shadow-strong: 0 14px 30px rgba(143, 61, 36, 0.30);
+  --fc-chip-shadow: 0 4px 14px rgba(28, 22, 18, 0.07);
+  --fc-border-subtle: rgba(28, 25, 23, 0.08);
+  --fc-input-bg: #ffffff;
+  --fc-input-text: #1c1917;
+  --fc-plate-ring: rgba(255, 255, 255, 0.92);
+  --fc-hero-fg: #ffffff;
+  --fc-hero-btn-bg: #ffffff;
+  --fc-hero-btn-fg: #1c1917;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  background: var(--fc-bg);
+  color: var(--fc-text);
+  overflow: hidden;
+  box-sizing: border-box;
+  animation: pgFcSheetUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Template 1 — Classic (Warm Terracotta & Cream) */
+.pg-fc-sheet[data-template="template1"] {
+  --fc-hero-bg: #923d23;
+  --fc-hero-bg-deep: #6f2a15;
+  --fc-accent: #9c3d20;
+  --fc-accent-strong: #7e2e16;
+  --fc-accent-soft: rgba(156, 61, 32, 0.11);
+  --fc-accent-ring: rgba(156, 61, 32, 0.30);
+  --fc-bg: #faf7f2;
+  --fc-surface: #ffffff;
+  --fc-surface-alt: #f2ebe1;
+  --fc-text: #1e1915;
+  --fc-muted: #6c6157;
+  --fc-shadow-strong: 0 12px 26px rgba(146, 61, 35, 0.30);
+}
+
+/* Template 2 — Modern (Deep Forest Emerald & Soft Mint White) */
+.pg-fc-sheet[data-template="template2"] {
+  --fc-hero-bg: #0f5239;
+  --fc-hero-bg-deep: #093927;
+  --fc-accent: #0f6142;
+  --fc-accent-strong: #0a4a32;
+  --fc-accent-soft: rgba(15, 97, 66, 0.11);
+  --fc-accent-ring: rgba(15, 97, 66, 0.28);
+  --fc-bg: #f4f9f6;
+  --fc-surface: #ffffff;
+  --fc-surface-alt: #e7f1ec;
+  --fc-text: #132119;
+  --fc-muted: #4f6357;
+  --fc-shadow-strong: 0 12px 26px rgba(15, 82, 57, 0.30);
+}
+
+/* Template 3 — Midnight (Royal Navy & Luminous Cyan Accent — Dark Mode) */
+.pg-fc-sheet[data-template="template3"] {
+  --fc-hero-bg: #0d3352;
+  --fc-hero-bg-deep: #071e31;
+  --fc-accent: #0ea5e9;
+  --fc-accent-strong: #0284c7;
+  --fc-accent-soft: rgba(14, 165, 233, 0.18);
+  --fc-accent-ring: rgba(56, 189, 248, 0.42);
+  --fc-accent-text: #04131e;
+  --fc-bg: #081521;
+  --fc-surface: #112435;
+  --fc-surface-alt: #0d1d2b;
+  --fc-text: #f3f8fc;
+  --fc-muted: #9eb3c4;
+  --fc-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+  --fc-shadow-strong: 0 12px 28px rgba(14, 165, 233, 0.32);
+  --fc-chip-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --fc-border-subtle: rgba(235, 245, 255, 0.12);
+  --fc-input-bg: #0d1d2b;
+  --fc-input-text: #f3f8fc;
+}
+
+/* Template 4 — Fresh (Deep Crimson Burgundy — Direct Pinterest Reference Match!) */
+.pg-fc-sheet[data-template="template4"] {
+  --fc-hero-bg: #990814;
+  --fc-hero-bg-deep: #73040d;
+  --fc-accent: #9e0a16;
+  --fc-accent-strong: #7d0610;
+  --fc-accent-soft: rgba(158, 10, 22, 0.10);
+  --fc-accent-ring: rgba(158, 10, 22, 0.28);
+  --fc-bg: #f6f4f4;
+  --fc-surface: #ffffff;
+  --fc-surface-alt: #eee8e8;
+  --fc-text: #1c1718;
+  --fc-muted: #695c5e;
+  --fc-shadow-strong: 0 12px 28px rgba(153, 8, 20, 0.34);
+}
+
+/* Template 5 — Elegant (Warm Roasted Espresso & Amber Gold — Dark Mode) */
+.pg-fc-sheet[data-template="template5"] {
+  --fc-hero-bg: #5e2c12;
+  --fc-hero-bg-deep: #3d1b09;
+  --fc-accent: #e5933a;
+  --fc-accent-strong: #cf7d25;
+  --fc-accent-soft: rgba(229, 147, 58, 0.18);
+  --fc-accent-ring: rgba(229, 147, 58, 0.42);
+  --fc-accent-text: #221206;
+  --fc-bg: #180f0a;
+  --fc-surface: #261810;
+  --fc-surface-alt: #1f130c;
+  --fc-text: #fff5e9;
+  --fc-muted: #cfb59b;
+  --fc-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+  --fc-shadow-strong: 0 12px 28px rgba(229, 147, 58, 0.28);
+  --fc-chip-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+  --fc-border-subtle: rgba(255, 236, 214, 0.14);
+  --fc-input-bg: #1f130c;
+  --fc-input-text: #fff5e9;
+}
+
+/* Template 6 — Minimal (Botanical Deep Sage & Airy Off-White) */
+.pg-fc-sheet[data-template="template6"] {
+  --fc-hero-bg: #1f4d3a;
+  --fc-hero-bg-deep: #153729;
+  --fc-accent: #225942;
+  --fc-accent-strong: #17412f;
+  --fc-accent-soft: rgba(34, 89, 66, 0.10);
+  --fc-accent-ring: rgba(34, 89, 66, 0.28);
+  --fc-bg: #f6f9f6;
+  --fc-surface: #ffffff;
+  --fc-surface-alt: #e8efe9;
+  --fc-text: #1b2620;
+  --fc-muted: #56665d;
+  --fc-shadow-strong: 0 12px 26px rgba(31, 77, 58, 0.28);
+}
+
+/* ---------- Scrollable Mobile Body Container ---------- */
+.pg-fc-scroll-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+.pg-fc-scroll-shell::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Curved U-Shaped Arch Hero Header ---------- */
+.pg-fc-hero {
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 58px);
+  padding-bottom: 14px;
+  min-height: 292px;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.pg-fc-hero-arch {
+  position: absolute;
+  top: 0;
+  left: -14%;
+  right: -14%;
+  height: 82%;
+  background: radial-gradient(120% 95% at 50% 18%, var(--fc-hero-bg) 0%, var(--fc-hero-bg-deep) 100%);
+  border-bottom-left-radius: 50% 42%;
+  border-bottom-right-radius: 50% 42%;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Subtle luxury highlight glint across the arch */
+.pg-fc-hero-arch::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: 18%;
+  width: 64%;
+  height: 90%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, transparent 68%);
+}
+
+/* Top Floating Controls (< Back and ⋮ Menu) */
+.pg-fc-topbar {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: 18px;
+  right: 18px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.pg-fc-circle-btn {
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 0;
+  background: var(--fc-hero-btn-bg);
+  color: var(--fc-hero-btn-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pg-fc-circle-btn:active {
+  transform: scale(0.91);
+}
+
+.pg-fc-dots-btn {
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  transition: background 150ms ease, transform 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pg-fc-dots-btn:active {
+  background: rgba(255, 255, 255, 0.24);
+  transform: scale(0.92);
+}
+
+.pg-fc-menu-popover {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 60px);
+  right: 18px;
+  z-index: 30;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--fc-surface);
+  color: var(--fc-text);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: pgFcPopIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pg-fc-menu-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--fc-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: background 140ms ease;
+}
+
+.pg-fc-menu-item:hover {
+  background: var(--fc-surface-alt);
+}
+
+.pg-fc-menu-item.is-danger {
+  color: #dc2626;
+}
+
+/* ---------- Floating Circular Food Hero Plate ---------- */
+.pg-fc-plate-wrap {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: pgFcPlateFloat 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pg-fc-plate {
+  position: relative;
+  width: clamp(192px, 50vw, 232px);
+  height: clamp(192px, 50vw, 232px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #faf4eb 0%, #f1e8dc 70%, #e5d8c8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow:
+    0 22px 44px rgba(0, 0, 0, 0.24),
+    0 8px 16px rgba(0, 0, 0, 0.12),
+    inset 0 2px 6px rgba(255, 255, 255, 0.9),
+    inset 0 -10px 20px rgba(130, 100, 68, 0.12);
+  border: 3px solid var(--fc-plate-ring);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pg-fc-plate-img {
+  width: 98%;
+  height: 98%;
+  object-fit: contain;
+  transform: scale(1.06);
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 94%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 94%);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+.pg-fc-plate-img.is-custom {
+  width: 100%;
+  height: 100%;
+  transform: none;
+  object-fit: cover;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.pg-fc-plate-shadow {
+  width: 68%;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.20) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.pg-fc-hero-badge {
+  position: absolute;
+  bottom: 18px;
+  right: 8px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  background: var(--fc-surface);
+  color: var(--fc-text);
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  border: 1.5px solid var(--fc-border-subtle);
+}
+
+.pg-fc-hero-quick-dots {
+  display: none;
+}
+
+/* ---------- Main Content Column ---------- */
+.pg-fc-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 22px 22px;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+/* Title & Price Row (exact Pinterest hierarchy) */
+.pg-fc-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pg-fc-title-left {
+  min-width: 0;
+  flex: 1;
+}
+
+.pg-fc-title {
+  margin: 0;
+  font-size: clamp(22px, 6.2vw, 27px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--fc-text);
+  word-break: break-word;
+}
+
+.pg-fc-subtitle-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.pg-fc-subtitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fc-muted);
+}
+
+.pg-fc-price {
+  flex-shrink: 0;
+  font-size: clamp(20px, 5.4vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--fc-accent);
+  line-height: 1.15;
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.pg-fc-price-sub {
+  display: block;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fc-muted);
+  margin-top: 3px;
+}
+
+/* Diet Indicator Square (FSSAI style) */
+.pg-fc-diet-mark {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.92);
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.pg-fc-diet-mark.is-veg {
+  border: 1.6px solid #16a34a;
+}
+
+.pg-fc-diet-mark.is-veg::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.pg-fc-diet-mark.is-nonveg {
+  border: 1.6px solid #dc2626;
+}
+
+.pg-fc-diet-mark.is-nonveg::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #dc2626;
+}
+
+/* ---------- Segmented Pill Tabs (Details | Customize) ---------- */
+.pg-fc-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pg-fc-tab {
+  min-height: 36px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  border: 0;
+  background: var(--fc-surface);
+  color: var(--fc-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--fc-chip-shadow);
+  transition: background 200ms ease, color 200ms ease, transform 140ms ease, box-shadow 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pg-fc-tab:active {
+  transform: scale(0.95);
+}
+
+.pg-fc-tab[data-active="true"] {
+  background: var(--fc-accent);
+  color: var(--fc-accent-text);
+  box-shadow: var(--fc-shadow-strong);
+}
+
+/* Saved items strip (when multiple items exist in this category) */
+.pg-fc-saved-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pg-fc-saved-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.pg-fc-saved-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background: var(--fc-surface);
+  color: var(--fc-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--fc-chip-shadow);
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.pg-fc-saved-pill[data-selected="true"] {
+  border-color: var(--fc-accent);
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+  font-weight: 700;
+}
+
+/* ---------- Description Block + "See more." ---------- */
+.pg-fc-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--fc-muted);
+  font-weight: 400;
+}
+
+.pg-fc-see-more {
+  border: 0;
+  background: transparent;
+  padding: 0 0 0 4px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fc-accent);
+  cursor: pointer;
+}
+
+/* ---------- Preference Groups (Zero harsh dividers — soft cards & pills) ---------- */
+.pg-fc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: pgFcFadeIn 220ms ease-out both;
+}
+
+.pg-fc-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pg-fc-section-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fc-text);
+  letter-spacing: -0.01em;
+}
+
+.pg-fc-section-hint {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--fc-muted);
+}
+
+/* Veg / Non-Veg Toggle Pills */
+.pg-fc-diet-toggle {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.pg-fc-diet-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: var(--fc-surface);
+  color: var(--fc-text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: var(--fc-chip-shadow);
+  cursor: pointer;
+  transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pg-fc-diet-choice:active {
+  transform: scale(0.96);
+}
+
+.pg-fc-diet-choice[data-selected="true"][data-diet="Veg"] {
+  border-color: #16a34a;
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
+.pg-fc-sheet[data-template="template3"] .pg-fc-diet-choice[data-selected="true"][data-diet="Veg"],
+.pg-fc-sheet[data-template="template5"] .pg-fc-diet-choice[data-selected="true"][data-diet="Veg"] {
+  color: #4ade80;
+}
+
+.pg-fc-diet-choice[data-selected="true"][data-diet="Non-Veg"] {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+
+.pg-fc-sheet[data-template="template3"] .pg-fc-diet-choice[data-selected="true"][data-diet="Non-Veg"],
+.pg-fc-sheet[data-template="template5"] .pg-fc-diet-choice[data-selected="true"][data-diet="Non-Veg"] {
+  color: #f87171;
+}
+
+/* Flavour / Variety Pills */
+.pg-fc-pill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pg-fc-pill {
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background: var(--fc-surface);
+  color: var(--fc-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--fc-chip-shadow);
+  transition: all 170ms cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pg-fc-pill:active {
+  transform: scale(0.95);
+}
+
+.pg-fc-pill[data-selected="true"] {
+  background: var(--fc-accent);
+  color: var(--fc-accent-text);
+  box-shadow: var(--fc-shadow-strong);
+  font-weight: 700;
+}
+
+.pg-fc-pill-price {
+  font-size: 11px;
+  opacity: 0.8;
+  font-weight: 600;
+}
+
+/* Servings Grid */
+.pg-fc-serves-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+  gap: 9px;
+}
+
+.pg-fc-serves-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 8px 6px;
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+  background: var(--fc-surface);
+  color: var(--fc-text);
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--fc-chip-shadow);
+  transition: all 170ms cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pg-fc-serves-card:active {
+  transform: scale(0.95);
+}
+
+.pg-fc-serves-card[data-selected="true"] {
+  border-color: var(--fc-accent);
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+}
+
+.pg-fc-serves-num {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.pg-fc-serves-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--fc-muted);
+}
+
+.pg-fc-serves-card[data-selected="true"] .pg-fc-serves-sub {
+  color: var(--fc-accent);
+}
+
+/* ---------- Customize / Add-ons Tab Form ---------- */
+.pg-fc-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--fc-surface);
+  box-shadow: var(--fc-shadow);
+}
+
+.pg-fc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pg-fc-field-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--fc-muted);
+}
+
+.pg-fc-input,
+.pg-fc-textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  border: 1.5px solid var(--fc-border-subtle);
+  background: var(--fc-input-bg);
+  color: var(--fc-input-text);
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.pg-fc-textarea {
+  min-height: 68px;
+  resize: vertical;
+}
+
+.pg-fc-input:focus,
+.pg-fc-textarea:focus {
+  border-color: var(--fc-accent);
+  box-shadow: 0 0 0 3px var(--fc-accent-soft);
+}
+
+.pg-fc-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--fc-accent-ring);
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pg-fc-addon-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--fc-surface-alt);
+}
+
+.pg-fc-addon-inputs {
+  display: grid;
+  grid-template-columns: 1fr 84px auto;
+  gap: 7px;
+  align-items: center;
+}
+
+.pg-fc-mini-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--fc-accent);
+  color: var(--fc-accent-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pg-fc-saved-item-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--fc-surface);
+  box-shadow: var(--fc-chip-shadow);
+}
+
+.pg-fc-saved-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--fc-surface-alt);
+  flex-shrink: 0;
+}
+
+.pg-fc-icon-action {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 0;
+  background: var(--fc-surface-alt);
+  color: var(--fc-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pg-fc-icon-action.is-danger {
+  color: #dc2626;
+}
+
+.pg-fc-error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(220, 38, 38, 0.12);
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------- Pinned Bottom Action Bar (exact Pinterest [ - 1 + ] [ Confirm Item ]) ---------- */
+.pg-fc-bottom {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  background: var(--fc-bg);
+  box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.08);
+  z-index: 15;
+  box-sizing: border-box;
+}
+
+.pg-fc-stepper {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 48px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--fc-surface);
+  box-shadow: var(--fc-shadow);
+}
+
+.pg-fc-step-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--fc-accent);
+  color: var(--fc-accent-text);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), opacity 130ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pg-fc-step-btn:active {
+  transform: scale(0.88);
+}
+
+.pg-fc-step-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.pg-fc-step-val {
+  min-width: 22px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--fc-text);
+}
+
+.pg-fc-cta {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 0;
+  background: linear-gradient(135deg, var(--fc-accent) 0%, var(--fc-hero-bg-deep) 100%);
+  color: var(--fc-accent-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: var(--fc-shadow-strong);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+
+.pg-fc-sheet[data-template="template3"] .pg-fc-cta,
+.pg-fc-sheet[data-template="template5"] .pg-fc-cta {
+  background: linear-gradient(135deg, var(--fc-accent) 0%, var(--fc-accent-strong) 100%);
+}
+
+.pg-fc-cta:active {
+  transform: scale(0.97);
+}
+
+.pg-fc-cta-total {
+  opacity: 0.88;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+/* ---------- Animations ---------- */
+@keyframes pgFcFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pgFcSheetUp {
+  from { opacity: 0; transform: translateY(22px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pgFcPlateFloat {
+  from { opacity: 0; transform: translateY(16px) scale(0.90); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pgFcPopIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-fc-overlay,
+  .pg-fc-sheet,
+  .pg-fc-plate-wrap,
+  .pg-fc-section,
+  .pg-fc-menu-popover {
+    animation: none;
+  }
+}
+
+/* ---------- Tablet & Desktop Responsive Split Layout ---------- */
+@media (min-width: 780px) {
+  .pg-fc-overlay {
+    align-items: center;
+    padding: 28px;
+  }
+
+  .pg-fc-sheet {
+    max-width: 960px;
+    max-height: min(740px, calc(100vh - 56px));
+    border-radius: 32px;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.30);
+    flex-direction: row;
+  }
+
+  .pg-fc-scroll-shell {
+    flex-direction: row;
+    overflow: hidden;
+  }
+
+  .pg-fc-hero {
+    flex: 0 0 43%;
+    min-height: 100%;
+    padding: 72px 28px 34px;
+    justify-content: center;
+  }
+
+  .pg-fc-hero-arch {
+    top: -10%;
+    bottom: -10%;
+    left: -10%;
+    right: 0;
+    height: auto;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 44% 58%;
+    border-top-right-radius: 44% 58%;
+  }
+
+  .pg-fc-topbar {
+    top: 22px;
+    left: 22px;
+    right: 36px;
+    width: auto;
+    position: absolute;
+  }
+
+  .pg-fc-menu-popover {
+    top: 68px;
+    right: 36px;
+    left: auto;
+  }
+
+  .pg-fc-plate {
+    width: clamp(230px, 26vw, 290px);
+    height: clamp(230px, 26vw, 290px);
+  }
+
+  .pg-fc-hero-quick-dots {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  .pg-fc-hero-caption {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .pg-fc-right-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .pg-fc-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 32px 34px 20px;
+  }
+
+  .pg-fc-body::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pg-fc-bottom {
+    position: static;
+    padding: 14px 34px 24px;
+    box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.04);
+  }
+}
+
+/* Mobile wrapper keeps right-col transparent in vertical flow */
+@media (max-width: 779px) {
+  .pg-fc-right-col {
+    display: contents;
+  }
+}
+
+/* ---------- Menu Page Configured Summary & Subtle Polish ---------- */
+.pg-t1g-card-summary {
+  font-size: 10px;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.pg-t1g-count-pill {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.34);
+  font-size: 11px;
+  font-weight: 700;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.pg-t1g-panel[data-theme="dark"] .pg-t1g-count-pill,
+.pg-t1g-panel[data-theme="t5"] .pg-t1g-count-pill {
+  background: rgba(255, 255, 255, 0.14);
+}
