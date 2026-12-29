@@ -1,0 +1,529 @@
+/* ==========================================================================
+   PENGROW GLOBAL ADAPTIVE COLOUR CONTRAST SYSTEM
+   Centralized WCAG AA (>=4.5:1 text, >=3:1 UI/icons) semantic tokens
+   for ALL 6 templates — preserves each template's background, layout,
+   animations, and 3-colour identity without individual component hacks.
+   ========================================================================== */
+
+/* --- 1. Adaptive semantic tokens: DARK SURFACES (Templates 3 & 5) --- */
+.dashboard-shell[data-template="template3"],
+.dashboard-shell[data-template="template5"] {
+  --pg-ac-fg-1: #F5F3EE;
+  --pg-ac-fg-2: rgba(245, 243, 238, 0.80);
+  --pg-ac-fg-3: rgba(245, 243, 238, 0.64);
+  --pg-ac-border: rgba(255, 248, 232, 0.28);
+  --pg-ac-divider: rgba(255, 248, 232, 0.16);
+  --pg-ac-soft: rgba(255, 250, 238, 0.08);
+  --pg-ac-option-bg: #101920;
+  --pg-ac-option-fg: #F5F3EE;
+
+  /* Status tokens (high-contrast bright foreground on dark tinted fill) */
+  --pg-fg-ok: #86EFAC;
+  --pg-bg-ok: rgba(16, 185, 129, 0.20);
+  --pg-bd-ok: rgba(52, 211, 153, 0.48);
+
+  --pg-fg-warn: #FDE68A;
+  --pg-bg-warn: rgba(245, 158, 11, 0.20);
+  --pg-bd-warn: rgba(251, 191, 36, 0.48);
+
+  --pg-fg-bad: #FECACA;
+  --pg-bg-bad: rgba(220, 38, 38, 0.28);
+  --pg-bd-bad: rgba(248, 113, 113, 0.56);
+
+  --pg-ac-sim-bg: rgba(242, 208, 155, 0.10);
+  --pg-ac-sim-bd: rgba(242, 208, 155, 0.28);
+  --pg-ac-sim-fg: rgba(245, 243, 238, 0.90);
+}
+
+.dashboard-shell[data-template="template5"] {
+  --pg-ac-option-bg: #22140B;
+  --pg-ac-sim-bg: rgba(245, 158, 11, 0.12);
+  --pg-ac-sim-bd: rgba(245, 158, 11, 0.32);
+}
+
+/* --- 2. Adaptive semantic tokens: LIGHT SURFACES (Templates 1, 2, 4, 6) --- */
+.dashboard-shell[data-template="template1"],
+.dashboard-shell[data-template="template2"],
+.dashboard-shell[data-template="template4"],
+.dashboard-shell[data-template="template6"] {
+  --pg-ac-fg-1: var(--pt-text, #1E2022);
+  --pg-ac-fg-2: var(--pt-muted, rgba(34, 38, 42, 0.82));
+  --pg-ac-fg-3: rgba(30, 34, 38, 0.68);
+  --pg-ac-border: rgba(30, 34, 38, 0.20);
+  --pg-ac-divider: rgba(30, 34, 38, 0.14);
+  --pg-ac-soft: rgba(30, 34, 38, 0.06);
+  --pg-ac-option-bg: #FBF9F5;
+  --pg-ac-option-fg: #1E2022;
+
+  /* Status tokens (high-contrast deep foreground on soft tinted fill) */
+  --pg-fg-ok: #14532D;
+  --pg-bg-ok: rgba(21, 128, 61, 0.14);
+  --pg-bd-ok: rgba(21, 128, 61, 0.38);
+
+  --pg-fg-warn: #78350F;
+  --pg-bg-warn: rgba(180, 83, 9, 0.14);
+  --pg-bd-warn: rgba(180, 83, 9, 0.38);
+
+  --pg-fg-bad: #7F1D1D;
+  --pg-bg-bad: rgba(185, 28, 28, 0.14);
+  --pg-bd-bad: rgba(185, 28, 28, 0.40);
+
+  --pg-ac-sim-bg: var(--pt-accent-soft, rgba(30, 34, 38, 0.08));
+  --pg-ac-sim-bd: var(--pt-accent-border, rgba(30, 34, 38, 0.24));
+  --pg-ac-sim-fg: var(--pt-text, #1E2022);
+}
+
+/* Per-template readable secondary & option surface tones */
+.dashboard-shell[data-template="template1"] {
+  --pg-ac-fg-3: rgba(58, 42, 24, 0.72);
+  --pg-ac-border: rgba(96, 66, 34, 0.24);
+  --pg-ac-divider: rgba(96, 66, 34, 0.15);
+  --pg-ac-option-bg: #FCF6EC;
+  --pg-ac-option-fg: #221B14;
+}
+
+.dashboard-shell[data-template="template2"] {
+  --pg-ac-fg-3: rgba(28, 52, 36, 0.72);
+  --pg-ac-border: rgba(22, 68, 44, 0.22);
+  --pg-ac-divider: rgba(22, 68, 44, 0.14);
+  --pg-ac-option-bg: #F1F8F3;
+  --pg-ac-option-fg: #16231A;
+}
+
+.dashboard-shell[data-template="template4"] {
+  --pg-ac-fg-3: rgba(74, 42, 50, 0.72);
+  --pg-ac-border: rgba(96, 46, 58, 0.22);
+  --pg-ac-divider: rgba(96, 46, 58, 0.14);
+  --pg-ac-option-bg: #FCF3F1;
+  --pg-ac-option-fg: #292123;
+}
+
+.dashboard-shell[data-template="template6"] {
+  --pg-ac-fg-3: rgba(28, 48, 40, 0.74);
+  --pg-ac-border: rgba(24, 64, 52, 0.22);
+  --pg-ac-divider: rgba(24, 64, 52, 0.14);
+  --pg-ac-option-bg: #F3F9F6;
+  --pg-ac-option-fg: #162420;
+}
+
+/* --- 3. Status badges, pills & positive/negative values (global) --- */
+.dashboard-shell .t3r-pill-ok,
+.dashboard-shell .t3d-status-ready {
+  color: var(--pg-fg-ok) !important;
+  background: var(--pg-bg-ok) !important;
+  border: 1px solid var(--pg-bd-ok) !important;
+}
+
+.dashboard-shell .t3r-pill-warn {
+  color: var(--pg-fg-warn) !important;
+  background: var(--pg-bg-warn) !important;
+  border: 1px solid var(--pg-bd-warn) !important;
+}
+
+.dashboard-shell .t3r-pill-bad,
+.dashboard-shell .t3d-status-cancel,
+.dashboard-shell .t3r-btn-estop,
+.dashboard-shell .t3p-btn-danger {
+  color: var(--pg-fg-bad) !important;
+  background: var(--pg-bg-bad) !important;
+  border: 1px solid var(--pg-bd-bad) !important;
+}
+
+.dashboard-shell .t3p-row-danger,
+.dashboard-shell .t3p-row-danger .t3p-row-l svg {
+  color: var(--pg-fg-bad) !important;
+}
+
+.dashboard-shell .t3a-stat-val.pos,
+.dashboard-shell .t3d-bill-meta,
+.dashboard-shell .t3d-save-msg,
+.dashboard-shell .t3a-save-msg {
+  color: var(--pg-fg-ok) !important;
+}
+
+.dashboard-shell .t3a-stat-val.neg {
+  color: var(--pg-fg-bad) !important;
+}
+
+/* Alert semantic dots remain clear on both light & dark */
+.dashboard-shell[data-template="template1"] .t3a-stat-ico[style*="86efac"],
+.dashboard-shell[data-template="template2"] .t3a-stat-ico[style*="86efac"],
+.dashboard-shell[data-template="template4"] .t3a-stat-ico[style*="86efac"],
+.dashboard-shell[data-template="template6"] .t3a-stat-ico[style*="86efac"] {
+  color: var(--pg-fg-ok) !important;
+}
+
+.dashboard-shell[data-template="template1"] .t3a-stat-ico[style*="fca5a5"],
+.dashboard-shell[data-template="template2"] .t3a-stat-ico[style*="fca5a5"],
+.dashboard-shell[data-template="template4"] .t3a-stat-ico[style*="fca5a5"],
+.dashboard-shell[data-template="template6"] .t3a-stat-ico[style*="fca5a5"] {
+  color: var(--pg-fg-bad) !important;
+}
+
+/* --- 4. Light-surface typography, modal records, notes, tabs & tooltips --- */
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) :is(
+  .t3a-rec,
+  .t3a-rec-head,
+  .t3a-rec-body,
+  .t3a-note-body,
+  .t3a-dish-row,
+  .t3a-dish-sub,
+  .t3a-metric-tabs,
+  .t3r-health-item,
+  .t3r-kv,
+  .t3r-kv strong,
+  .t3p-media-sec,
+  .t3a-modal-body,
+  .t3a-modal-body div,
+  .t3a-modal-body span,
+  .t3a-modal-body strong,
+  .t3a-date-field,
+  .t3r-form-field,
+  .t3a-reorder-btn,
+  .t3o-clear-btn
+) {
+  color: var(--pg-ac-fg-1);
+}
+
+/* Ensure inline rgba(245,243,238,...) light text flips dark on light templates */
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) :is(
+  .t3a-rec-body,
+  .t3a-note-body,
+  .t3a-dish-sub,
+  .t3a-range-label,
+  .t3r-id,
+  .t3r-task,
+  .t3r-kv-l,
+  .t3o-time,
+  .t3o-meta-row,
+  .t3o-total-lbl,
+  .t3al-meta,
+  .t3p-id-tag,
+  .t3a-date-field,
+  .t3r-form-field
+) {
+  color: var(--pg-ac-fg-2) !important;
+}
+
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) :is(
+  .t3a-rec,
+  .t3a-metric-tabs,
+  .t3r-health-item,
+  .t3p-media-sec
+) {
+  background: var(--pg-ac-soft) !important;
+  border-color: var(--pg-ac-border) !important;
+}
+
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) :is(
+  .t3a-rec-body,
+  .t3a-dish-row,
+  .t3r-kv,
+  .t3d-table th,
+  .t3d-table td,
+  .t3o-right,
+  .t3a-modal-head
+) {
+  border-color: var(--pg-ac-divider) !important;
+}
+
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) .t3a-modal-body svg text,
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) svg text {
+  fill: var(--pg-ac-fg-2) !important;
+}
+
+/* --- 5. Simulation notice & directional toast (adaptive on all 6) --- */
+.dashboard-shell .t3r-sim-note {
+  background: var(--pg-ac-sim-bg) !important;
+  border-color: var(--pg-ac-sim-bd) !important;
+  color: var(--pg-ac-sim-fg) !important;
+}
+
+.dashboard-shell .pgj-toast[data-kind="estop"] {
+  background: var(--pg-bg-bad) !important;
+  border-color: var(--pg-bd-bad) !important;
+  color: var(--pg-fg-bad) !important;
+}
+
+.dashboard-shell .pgj-toast[data-kind="warn"] {
+  background: var(--pg-bg-warn) !important;
+  border-color: var(--pg-bd-warn) !important;
+  color: var(--pg-fg-warn) !important;
+}
+
+/* --- 6. Inputs, placeholders & dropdown options (global contrast guarantee) --- */
+.dashboard-shell input::placeholder,
+.dashboard-shell textarea::placeholder {
+  color: var(--pg-ac-fg-3) !important;
+  -webkit-text-fill-color: var(--pg-ac-fg-3) !important;
+  opacity: 1 !important;
+}
+
+.dashboard-shell select option {
+  background: var(--pg-ac-option-bg) !important;
+  color: var(--pg-ac-option-fg) !important;
+}
+
+/* --- 7. Accessible focus rings & disabled states across all templates --- */
+.dashboard-shell :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--pt-accent, #F2D09B) !important;
+  outline-offset: 2px;
+}
+
+.dashboard-shell button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* --- 8. Ensure crisp light-surface backdrop readability inside modals --- */
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) .t3a-backdrop {
+  background: rgba(20, 24, 22, 0.34) !important;
+}
+
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) .t3a-close-btn {
+  background: var(--pg-ac-soft) !important;
+  border-color: var(--pg-ac-border) !important;
+  color: var(--pg-ac-fg-1) !important;
+}
+
+/* --- 9. Fix inline dark-gold text on light templates (modal totals, dish rev, active links) --- */
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) .t3a-modal [style*="#F2D09B"],
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) .t3a-modal [style*="rgb(242, 208, 155)"] {
+  color: var(--pt-accent) !important;
+}
+
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) .t3a-modal [style*="rgba(245,243,238"],
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) .t3a-modal [style*="rgba(245, 243, 238"] {
+  color: var(--pg-ac-fg-2) !important;
+}
+
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) .t3d-wrap [style*="rgba(245,243,238"],
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) .t3a-wrap [style*="rgba(245,243,238"] {
+  color: var(--pg-ac-fg-2) !important;
+}
+
+.dashboard-shell:is([data-template="template1"],[data-template="template2"],[data-template="template4"],[data-template="template6"]) .t3a-dish-row[data-top="true"] {
+  background: var(--pt-accent-soft) !important;
+  border-color: var(--pt-accent-border) !important;
+}
+
+/* --- 10. Template 3 smoked midnight-teal glass boxes matching reference swatch --- */
+.dashboard-shell[data-template="template3"] :is(
+  .t3d-glass,
+  .t3o-glass,
+  .t3d-header,
+  .t3a-head,
+  .pgd-welcome-card,
+  .pgd-bill-card,
+  .pgd-kpi-card,
+  .pgd-progress-card,
+  .pgd-card,
+  .pgd-surface
+) {
+  background: linear-gradient(
+    180deg,
+    rgba(13, 31, 41, 0.72) 0%,
+    rgba(7, 28, 37, 0.78) 52%,
+    rgba(12, 33, 44, 0.74) 100%
+  ) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  border: 1px solid rgba(182, 198, 200, 0.36) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(196, 212, 214, 0.50),
+    inset 0 -1.5px 0 rgba(176, 194, 196, 0.36),
+    inset 0 14px 24px -18px rgba(180, 206, 212, 0.16),
+    0 10px 26px rgba(4, 10, 14, 0.44) !important;
+}
+
+/* --- 11. Template 1 soft warm-cream boxes (keep .pgd-kpi-card in its original colors!) --- */
+.dashboard-shell[data-template="template1"] :is(
+  .t3d-glass,
+  .t3o-glass,
+  .t3d-header,
+  .t3a-head,
+  .pgd-welcome-card,
+  .pgd-bill-card,
+  .pgd-progress-card,
+  .pgd-card,
+  .pgd-surface
+) {
+  background: rgba(255, 246, 233, 0.90) !important;
+  backdrop-filter: blur(14px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(115%) !important;
+  border: 1px solid #EADDC9 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 #E1D6C9,
+    0 6px 18px rgba(138, 114, 82, 0.08) !important;
+}
+
+/* --- 12. Template 2 soft sage-cream boxes (keep .pgd-kpi-card untouched!) --- */
+.dashboard-shell[data-template="template2"] :is(
+  .t3d-glass,
+  .t3o-glass,
+  .t3d-header,
+  .t3a-head,
+  .pgd-welcome-card,
+  .pgd-bill-card,
+  .pgd-progress-card,
+  .pgd-card,
+  .pgd-surface
+) {
+  background: rgba(242, 248, 237, 0.90) !important;
+  backdrop-filter: blur(14px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(115%) !important;
+  border: 1px solid #DAE2D4 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 #DCE4D5,
+    0 6px 18px rgba(32, 62, 42, 0.08) !important;
+}
+
+/* --- 13. Template 4 soft blush-cream boxes (keep .pgd-kpi-card untouched!) --- */
+.dashboard-shell[data-template="template4"] :is(
+  .t3d-glass,
+  .t3o-glass,
+  .t3d-header,
+  .t3a-head,
+  .pgd-welcome-card,
+  .pgd-bill-card,
+  .pgd-progress-card,
+  .pgd-card,
+  .pgd-surface
+) {
+  background: rgba(255, 244, 240, 0.90) !important;
+  backdrop-filter: blur(14px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(115%) !important;
+  border: 1px solid #EFDDD9 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 #E5D8D4,
+    0 6px 18px rgba(96, 46, 58, 0.08) !important;
+}
+
+/* --- 14. Template 5 rich warm-espresso boxes (keep .pgd-kpi-card untouched!) --- */
+.dashboard-shell[data-template="template5"] :is(
+  .t3d-glass,
+  .t3o-glass,
+  .t3d-header,
+  .t3a-head,
+  .pgd-welcome-card,
+  .pgd-bill-card,
+  .pgd-progress-card,
+  .pgd-card,
+  .pgd-surface
+) {
+  background: rgba(68, 34, 15, 0.86) !important;
+  backdrop-filter: blur(14px) saturate(125%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(125%) !important;
+  border: 1px solid #755945 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(196, 152, 118, 0.34),
+    inset 0 -1px 0 #583924,
+    0 8px 22px rgba(16, 7, 2, 0.38) !important;
+}
+
+/* --- 15. Template 6 soft alabaster-stone boxes (keep .pgd-kpi-card untouched!) --- */
+.dashboard-shell[data-template="template6"] :is(
+  .t3d-glass,
+  .t3o-glass,
+  .t3d-header,
+  .t3a-head,
+  .pgd-welcome-card,
+  .pgd-bill-card,
+  .pgd-progress-card,
+  .pgd-card,
+  .pgd-surface
+) {
+  background: rgba(249, 249, 240, 0.90) !important;
+  backdrop-filter: blur(14px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(115%) !important;
+  border: 1px solid #E2E5DC !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 #E6E8DF,
+    0 6px 18px rgba(32, 52, 42, 0.08) !important;
+}
+
+/* Template 6: Make Order Management, Robot Fleet, Alerts, Profile & Analytics headers match the dark green Dashboard header (high specificity to beat --pt-text !important) */
+.dashboard-shell[data-template="template6"] .t3a-head,
+.dashboard-shell[data-template="template6"] .t3o-head,
+.dashboard-shell[data-template="template6"] .t3o-wrap .t3o-head,
+.dashboard-shell[data-template="template6"] .t3r-wrap .t3o-head,
+.dashboard-shell[data-template="template6"] .t3p-wrap .t3o-head {
+  background: linear-gradient(135deg, #162824 0%, #24403a 100%) !important;
+  border: 1px solid rgba(214, 234, 228, 0.24) !important;
+  box-shadow: 0 8px 22px rgba(18, 44, 38, 0.18) !important;
+  color: #f3f9f7 !important;
+}
+
+.dashboard-shell[data-template="template6"] .t3a-head .t3a-title,
+.dashboard-shell[data-template="template6"] .t3o-head .t3o-title,
+.dashboard-shell[data-template="template6"] .t3o-wrap .t3o-head .t3o-title,
+.dashboard-shell[data-template="template6"] .t3r-wrap .t3o-head .t3o-title,
+.dashboard-shell[data-template="template6"] .t3p-wrap .t3o-head .t3o-title {
+  color: #f3f9f7 !important;
+  -webkit-text-fill-color: #f3f9f7 !important;
+}
+
+.dashboard-shell[data-template="template6"] .t3a-head .t3a-sub,
+.dashboard-shell[data-template="template6"] .t3o-head .t3o-sub,
+.dashboard-shell[data-template="template6"] .t3o-wrap .t3o-head .t3o-sub,
+.dashboard-shell[data-template="template6"] .t3r-wrap .t3o-head .t3o-sub,
+.dashboard-shell[data-template="template6"] .t3p-wrap .t3o-head .t3o-sub {
+  color: rgba(206, 232, 224, 0.84) !important;
+  -webkit-text-fill-color: rgba(206, 232, 224, 0.84) !important;
+}
+
+.dashboard-shell[data-template="template6"] .t3a-head .t3a-head-vdiv,
+.dashboard-shell[data-template="template6"] .t3o-head .t3o-vdiv {
+  background: rgba(206, 232, 224, 0.30) !important;
+}
+
+.dashboard-shell[data-template="template6"] .t3a-wrap .t3a-head .t3a-head-ico-box,
+.dashboard-shell[data-template="template6"] .t3a-head .t3a-head-ico-box,
+.dashboard-shell[data-template="template6"] .t3o-wrap .t3o-head .t3o-ico-box,
+.dashboard-shell[data-template="template6"] .t3r-wrap .t3o-head .t3o-ico-box,
+.dashboard-shell[data-template="template6"] .t3p-wrap .t3o-head .t3o-ico-box,
+.dashboard-shell[data-template="template6"] .t3o-head .t3o-ico-box,
+.dashboard-shell[data-template="template6"] .t3p-wrap .t3o-head .t3p-edit-circle,
+.dashboard-shell[data-template="template6"] .t3o-head .t3p-edit-circle {
+  background: rgba(219, 240, 234, 0.94) !important;
+  border-color: rgba(219, 240, 234, 0.94) !important;
+  color: #14322d !important;
+}
+
+.dashboard-shell[data-template="template6"] .t3a-wrap .t3a-head .t3a-head-ico-box svg,
+.dashboard-shell[data-template="template6"] .t3a-wrap .t3a-head .t3a-head-ico-box .t3a-head-ico,
+.dashboard-shell[data-template="template6"] .t3a-head .t3a-head-ico-box svg,
+.dashboard-shell[data-template="template6"] .t3o-wrap .t3o-head .t3o-ico-box svg,
+.dashboard-shell[data-template="template6"] .t3r-wrap .t3o-head .t3o-ico-box svg,
+.dashboard-shell[data-template="template6"] .t3p-wrap .t3o-head .t3o-ico-box svg,
+.dashboard-shell[data-template="template6"] .t3o-head .t3o-ico-box svg,
+.dashboard-shell[data-template="template6"] .t3p-wrap .t3o-head .t3p-edit-circle svg,
+.dashboard-shell[data-template="template6"] .t3o-head .t3p-edit-circle svg {
+  background: transparent !important;
+  border: 0 !important;
+  color: #14322d !important;
+  stroke: #14322d !important;
+}
+
+.dashboard-shell[data-template="template6"] .t3a-head .t3a-export-btn,
+.dashboard-shell[data-template="template6"] .t3o-head .t3o-export-btn,
+.dashboard-shell[data-template="template6"] .t3o-head .t3r-btn-add {
+  background: rgba(219, 240, 234, 0.94) !important;
+  border-color: rgba(219, 240, 234, 0.94) !important;
+  color: #14322d !important;
+  -webkit-text-fill-color: #14322d !important;
+}
+
+.dashboard-shell[data-template="template6"] .t3a-head .t3a-export-btn svg,
+.dashboard-shell[data-template="template6"] .t3o-head .t3o-export-btn svg {
+  color: #14322d !important;
+  stroke: #14322d !important;
+}
+
+.dashboard-shell[data-template="template6"] .t3a-head-wave {
+  display: none !important;
+}

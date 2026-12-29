@@ -314,86 +314,96 @@
           ]
         }),
 
-        /* ---- Crystal-Clear Money & Orders Card (Crisp ₹ Rupee Icon!) ---- */
-        l.jsxs("section", {
-          className: "pgd-card pgd-billing-card",
-          "aria-label": "Sales and orders summary",
+        /* ---- Summary Row: Money & Orders Card + 3 Live Summary Tiles ---- */
+        l.jsxs("div", {
+          className: "pgd-summary-grid",
           children: [
-            l.jsxs("div", {
-              className: "pgd-bill-col",
+            /* ---- Crystal-Clear Money & Orders Card (Crisp ₹ Rupee Icon!) ---- */
+            l.jsxs("section", {
+              className: "pgd-card pgd-billing-card",
+              "aria-label": "Sales and orders summary",
               children: [
-                l.jsx("span", { className: "pgd-bill-ico", children: RupeeIco(l, 20) }),
-                l.jsx("div", { className: "pgd-bill-val", children: formatMoney(billingTotal) }),
-                l.jsx("div", { className: "pgd-bill-label", children: shortDateLabel }),
-                l.jsx("div", { className: "pgd-bill-meta", children: billedCount + (billedCount === 1 ? " bill" : " bills") })
+                l.jsxs("div", {
+                  className: "pgd-bill-col",
+                  children: [
+                    l.jsx("span", { className: "pgd-bill-ico", children: RupeeIco(l, 20) }),
+                    l.jsx("div", { className: "pgd-bill-val", children: formatMoney(billingTotal) }),
+                    l.jsx("div", { className: "pgd-bill-label", children: shortDateLabel }),
+                    l.jsx("div", { className: "pgd-bill-meta", children: billedCount + (billedCount === 1 ? " bill" : " bills") })
+                  ]
+                }),
+                l.jsx("div", { className: "pgd-vdiv", "aria-hidden": "true" }),
+                l.jsxs("div", {
+                  className: "pgd-bill-col is-orders",
+                  children: [
+                    l.jsx("span", {
+                      className: "pgd-bill-ico",
+                      children: Ico(l, ["M6 7h12l1.5 13H4.5Z", "M9 7a3 3 0 0 1 6 0"], 20, 2.1)
+                    }),
+                    l.jsx("div", { className: "pgd-bill-val", children: String(filteredOrders.length) }),
+                    l.jsx("div", { className: "pgd-bill-label", children: "Total Orders" }),
+                    l.jsx("div", { className: "pgd-bill-meta", children: activeOrders.length + " active" })
+                  ]
+                })
               ]
             }),
-            l.jsx("div", { className: "pgd-vdiv", "aria-hidden": "true" }),
-            l.jsxs("div", {
-              className: "pgd-bill-col is-orders",
+
+            /* ---- 3 Big Friendly Picture Tiles (Template-Harmonized!) ---- */
+            l.jsxs("section", {
+              className: "pgd-kpi-grid",
+              "aria-label": "Live summary tiles",
               children: [
-                l.jsx("span", {
-                  className: "pgd-bill-ico",
-                  children: Ico(l, ["M6 7h12l1.5 13H4.5Z", "M9 7a3 3 0 0 1 6 0"], 20, 2.1)
+                l.jsxs("button", {
+                  type: "button",
+                  className: "pgd-kpi-card is-orders",
+                  onClick: function () { onNavigate && onNavigate("Orders"); },
+                  children: [
+                    l.jsx("span", {
+                      className: "pgd-kpi-ico-ring",
+                      children: Ico(l, ["M12 6a7.5 7.5 0 0 0-7.5 7.5h15A7.5 7.5 0 0 0 12 6Z", "M12 6V4", "M2 16.5h20"], 22, 2.1)
+                    }),
+                    l.jsx("span", { className: "pgd-kpi-num", children: String(activeOrders.length) }),
+                    l.jsx("span", { className: "pgd-kpi-lbl", children: "Orders" }),
+                    l.jsxs("span", { className: "pgd-kpi-pill", children: ["View ", Ico(l, "M9 18l6-6-6-6", 11, 2.8)] })
+                  ]
                 }),
-                l.jsx("div", { className: "pgd-bill-val", children: String(filteredOrders.length) }),
-                l.jsx("div", { className: "pgd-bill-label", children: "Total Orders" }),
-                l.jsx("div", { className: "pgd-bill-meta", children: activeOrders.length + " active" })
+                l.jsxs("button", {
+                  type: "button",
+                  className: "pgd-kpi-card is-robots",
+                  onClick: function () { onNavigate && onNavigate("Robots"); },
+                  children: [
+                    l.jsx("span", {
+                      className: "pgd-kpi-ico-ring",
+                      children: Ico(l, ["M5 8h14v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z", "M12 4v4", "M9 13h.01", "M15 13h.01"], 22, 2.1)
+                    }),
+                    l.jsx("span", { className: "pgd-kpi-num", children: onlineRobots.length + "/" + (data.robots || []).length }),
+                    l.jsx("span", { className: "pgd-kpi-lbl", children: "Robots" }),
+                    l.jsxs("span", { className: "pgd-kpi-pill", children: ["View ", Ico(l, "M9 18l6-6-6-6", 11, 2.8)] })
+                  ]
+                }),
+                l.jsxs("button", {
+                  type: "button",
+                  className: "pgd-kpi-card is-alerts",
+                  onClick: function () { onNavigate && onNavigate("Alerts"); },
+                  children: [
+                    l.jsx("span", {
+                      className: "pgd-kpi-ico-ring",
+                      children: Ico(l, ["M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9", "M13.73 21a2 2 0 0 1-3.46 0"], 21, 2.1)
+                    }),
+                    l.jsx("span", { className: "pgd-kpi-num", children: String(openAlerts.length) }),
+                    l.jsx("span", { className: "pgd-kpi-lbl", children: "Alerts" }),
+                    l.jsxs("span", { className: "pgd-kpi-pill", children: ["View ", Ico(l, "M9 18l6-6-6-6", 11, 2.8)] })
+                  ]
+                })
               ]
             })
           ]
         }),
 
-        /* ---- 3 Big Friendly Picture Tiles (Template-Harmonized!) ---- */
-        l.jsxs("section", {
-          className: "pgd-kpi-grid",
-          "aria-label": "Live summary tiles",
+        /* ---- Insights Grid: Order Progress + Next Order side-by-side on Tablet/Desktop ---- */
+        l.jsxs("div", {
+          className: "pgd-insights-grid",
           children: [
-            l.jsxs("button", {
-              type: "button",
-              className: "pgd-kpi-card is-orders",
-              onClick: function () { onNavigate && onNavigate("Orders"); },
-              children: [
-                l.jsx("span", {
-                  className: "pgd-kpi-ico-ring",
-                  children: Ico(l, ["M12 6a7.5 7.5 0 0 0-7.5 7.5h15A7.5 7.5 0 0 0 12 6Z", "M12 6V4", "M2 16.5h20"], 22, 2.1)
-                }),
-                l.jsx("span", { className: "pgd-kpi-num", children: String(activeOrders.length) }),
-                l.jsx("span", { className: "pgd-kpi-lbl", children: "Orders" }),
-                l.jsxs("span", { className: "pgd-kpi-pill", children: ["View ", Ico(l, "M9 18l6-6-6-6", 11, 2.8)] })
-              ]
-            }),
-            l.jsxs("button", {
-              type: "button",
-              className: "pgd-kpi-card is-robots",
-              onClick: function () { onNavigate && onNavigate("Robots"); },
-              children: [
-                l.jsx("span", {
-                  className: "pgd-kpi-ico-ring",
-                  children: Ico(l, ["M5 8h14v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z", "M12 4v4", "M9 13h.01", "M15 13h.01"], 22, 2.1)
-                }),
-                l.jsx("span", { className: "pgd-kpi-num", children: onlineRobots.length + "/" + (data.robots || []).length }),
-                l.jsx("span", { className: "pgd-kpi-lbl", children: "Robots" }),
-                l.jsxs("span", { className: "pgd-kpi-pill", children: ["View ", Ico(l, "M9 18l6-6-6-6", 11, 2.8)] })
-              ]
-            }),
-            l.jsxs("button", {
-              type: "button",
-              className: "pgd-kpi-card is-alerts",
-              onClick: function () { onNavigate && onNavigate("Alerts"); },
-              children: [
-                l.jsx("span", {
-                  className: "pgd-kpi-ico-ring",
-                  children: Ico(l, ["M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9", "M13.73 21a2 2 0 0 1-3.46 0"], 21, 2.1)
-                }),
-                l.jsx("span", { className: "pgd-kpi-num", children: String(openAlerts.length) }),
-                l.jsx("span", { className: "pgd-kpi-lbl", children: "Alerts" }),
-                l.jsxs("span", { className: "pgd-kpi-pill", children: ["View ", Ico(l, "M9 18l6-6-6-6", 11, 2.8)] })
-              ]
-            })
-          ]
-        }),
-
         /* ---- Super-Simple Visual Order Status (Progress Bar + Simple Words + Icons!) ---- */
         l.jsxs("section", {
           className: "pgd-card",
@@ -581,49 +591,7 @@
               ]
             })
           ]
-        }),
-
-        /* ---- 4 Big Friendly Picture Shortcuts ---- */
-        l.jsxs("section", {
-          className: "pgd-quick-grid",
-          "aria-label": "Quick buttons",
-          children: [
-            l.jsxs("button", {
-              type: "button",
-              className: "pgd-quick-btn",
-              onClick: function () { onNavigate && onNavigate("Analytics"); },
-              children: [
-                l.jsx("span", { className: "pgd-quick-ico", children: Ico(l, ["M18 20V10", "M12 20V4", "M6 20v-6"], 20, 2.2) }),
-                "Sales"
-              ]
-            }),
-            l.jsxs("button", {
-              type: "button",
-              className: "pgd-quick-btn",
-              onClick: function () { onNavigate && onNavigate("Menu"); },
-              children: [
-                l.jsx("span", { className: "pgd-quick-ico", children: Ico(l, ["M4 6h16", "M4 12h16", "M4 18h10"], 20, 2.2) }),
-                "Menu"
-              ]
-            }),
-            l.jsxs("button", {
-              type: "button",
-              className: "pgd-quick-btn",
-              onClick: function () { onNavigate && onNavigate("Tables"); },
-              children: [
-                l.jsx("span", { className: "pgd-quick-ico", children: Ico(l, ["M4 7h16v4H4z", "M6 11v9", "M18 11v9"], 20, 2.2) }),
-                "Tables"
-              ]
-            }),
-            l.jsxs("button", {
-              type: "button",
-              className: "pgd-quick-btn",
-              onClick: function () { onNavigate && onNavigate("Robots"); },
-              children: [
-                l.jsx("span", { className: "pgd-quick-ico", children: Ico(l, ["M5 8h14v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z", "M12 4v4"], 20, 2.2) }),
-                "Robots"
-              ]
-            })
+        })
           ]
         })
       ]
